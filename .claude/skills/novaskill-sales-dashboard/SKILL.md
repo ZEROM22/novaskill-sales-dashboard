@@ -1,0 +1,97 @@
+---
+name: novaskill-sales-dashboard
+description: Project skill for Task 1 of this repo, the NovaSkill interactive report that answers "should we replace the outsourced sales team with an in-house one, and how many people do we need". Load before changing anything in dashboard/, its data, formulas, copy or layout.
+---
+
+# NovaSkill sales-team decision dashboard
+
+Read together with `../frontend-design/SKILL.md` (visual direction) and
+`../ui-anti-patterns/SKILL.md` (ban list and audit). The full brief is in
+`docs/task-brief.md`.
+
+## What the product must do
+
+- One adaptive page (desktop and ~360 px mobile), static, no backend.
+- 5-7 content blocks; the decision must be readable in 30-40 seconds.
+- Shows KPIs, dynamics, funnel, team load and the staffing calculation.
+- States a management decision: go in-house or not, why, and how.
+- Mandatory interactive elements (all must change something visible):
+  1. Period switch June / July / August: changes KPIs and the highlighted chart bar.
+  2. Funnel switch: warm contacts vs hot requests.
+  3. "Managers on shift" slider: recalculates load per manager and the status
+     Deficit / Balance / Reserve.
+  4. "Show recommendation" button: opens a dialog that links to the decision block.
+
+## Source data (fictional, from the brief; never add external data)
+
+Observation period June-August 2026, the department works 7 days a week.
+
+| Month | Warm contacts / day | Hot requests / day |
+|---|---|---|
+| June | 92 | 9 |
+| July | 127 | 14 |
+| August | 176 | 18 |
+
+- Live launch days: 420 contacts on average, peak 690; peak hot requests 86 per day;
+  a launch peak lasts about 2 days.
+- In August one hot request per ~9.8 warm contacts.
+- 64 % of contacts arrive between 18:30 and 22:30.
+- Outsourced team: 12 managers, 9.2 on shift on average, 96 call attempts and
+  118 messages per manager per day, 128 min of phone time incl. ringing,
+  6.2 h of recorded activity per manager per day.
+- Speed: median first touch 8 h 40 min; 6 % answered within 15 min;
+  34 % within 3 working hours; 65 % of inbound messages get only an automated first reply.
+- Funnel per 100: warm 64 / 18 / 7, hot 82 / 61 / 43
+  (started a dialogue / placed an order or paid / fully paid within 14 days).
+- Staffing assumptions: current (August) flow needs ~48 useful hours per day; one manager
+  gives ~7 useful hours per shift; the department works 7 days, an employee 6 shifts a week.
+
+## Formulas (single source of truth: `dashboard/src/model.ts`, covered by tests)
+
+- `hoursNeeded(day) = 48 * warmContacts(day) / 176` (August = 48 h; other months and
+  launch days scale linearly with warm contacts; label this as an estimate in the UI).
+- `managersNeededOnShift = hoursNeeded / 7` -> August 6.86, i.e. 7 per day.
+- `loadPerManager = hoursNeeded / managersOnShift`; `utilisation = loadPerManager / 7`.
+- Status: utilisation > 100 % = Deficit; 85-100 % = Balance; < 85 % = Reserve.
+- Base headcount = `ceil(hoursNeeded * 7 days / (7 h * shiftsPerWeek))`:
+  6 shifts/week -> 8, 5/2 schedule -> 10.
+- Evening concurrency = `ceil(hoursNeeded * 0.64 / 4 h)` = 8 managers at the same time.
+- Headcount with reserve = `ceil(eveningConcurrency * 7 / shiftsPerWeek)`:
+  6 shifts/week -> 10, 5/2 -> 12. Covers the evening window every day and leaves
+  spare shifts for leave and sickness.
+- Launch days: 420 contacts -> ~16.4 managers on shift, 690 -> ~26.9. Do not hire for peaks.
+- Round every intermediate value to 2 decimals before `ceil` to avoid float artefacts
+  (48/7*7/6 must give 8, not 9).
+
+## Decision (must stay consistent everywhere on the page and in docs)
+
+Go in-house, in stages: 10 managers on a 6-shifts-a-week schedule (12 if a strict 5/2),
+most shifts moved to 14:30-23:00 so the 18:30-22:30 window is fully covered, a 15-minute
+first-touch SLA with hot requests first, and launch peaks covered by the contractor or
+temporary operators plus automated qualification. Reasons: the problem is response time and
+schedule, not headcount (the contractor already has 9.2 on shift against 6.9 needed), hot
+requests convert to full payment 6x better than warm contacts (43 % vs 7 %), and the flow
+almost doubled in two months.
+
+## Design system
+
+- Concept: "the evening shift". The memorable element is the 24-hour strip in the hero that
+  shows the 18:30-22:30 window holding 64 % of contacts against an 8 h 40 min median reply.
+- Colours: ink `#16233B`, muted `#556070`, page `#F2F4F7`, surface `#FFFFFF`,
+  line `#DCE1E8`, evening navy `#1D2F4F` (primary), lamp amber `#E8A317`
+  (fills only; amber text uses `#8A5300`), deficit `#B3261E`, balance `#0F7A5C`,
+  reserve `#2F5FA7`.
+- Type: Unbounded (display and big numbers), Golos Text (body and UI), both self-hosted
+  through Fontsource with Cyrillic subsets; tabular figures for numbers.
+- Radius scale: 6 px controls, 10 px panels, 14 px dialog.
+- UI copy is Russian (the audience is a Russian-speaking commercial director); code
+  comments and documentation are English.
+
+## Acceptance checklist
+
+- [ ] `npm run test` passes (model formulas).
+- [ ] `npm run build` passes with no TypeScript errors.
+- [ ] All four mandatory interactions change visible content.
+- [ ] No number contradicts another block or the docs (8 / 10 / 12, 6.9, 48 h, 64 %).
+- [ ] 360 px width: no horizontal scroll.
+- [ ] `ui-anti-patterns` audit passes.
