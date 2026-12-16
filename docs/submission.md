@@ -8,12 +8,12 @@ filled automatically by the bot script (menu "Telegram-бот" → "1. Подг�
 
 | Item | Answer |
 |---|---|
-| 1. Published page | GitHub Pages URL of this repo (see the final README) |
-| 2. Source code | GitHub repository URL |
+| 1. Published page | https://zerom22.github.io/novaskill-sales-dashboard/ |
+| 2. Source code | https://github.com/ZEROM22/novaskill-sales-dashboard |
 | 3. Conclusion | see below |
-| 4. Time spent | fill in the real figure |
+| 4. Time spent | 40 минут |
 | 4. AI tools | see below |
-| Task 2 bot | `https://t.me/<bot username>` |
+| Task 2 bot | https://t.me/iloyou777_bot (`@iloyou777_bot`) |
 
 **Conclusion (3 sentences):**
 

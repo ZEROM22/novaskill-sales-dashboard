@@ -3,10 +3,13 @@
 Solution to a two-part test assignment for the AI Intern Product Builder position.
 The brief is summarised in [docs/task-brief.md](docs/task-brief.md).
 
+- Live page: https://zerom22.github.io/novaskill-sales-dashboard/
+- Bot: [@iloyou777_bot](https://t.me/iloyou777_bot)
+
 | Part | What | Where |
 |---|---|---|
 | Task 1 | Interactive one-page report: should NovaSkill replace its outsourced sales team with an in-house one, and how many people it needs | [`dashboard/`](dashboard) |
-| Task 2 | Telegram bot `@iloyou…bot` that saves any e-mail it receives into the `Задача 2` sheet of the submission spreadsheet | [`telegram-bot/`](telegram-bot) |
+| Task 2 | Telegram bot [`@iloyou777_bot`](https://t.me/iloyou777_bot) that saves any e-mail it receives into the `Задача 2` sheet of the submission spreadsheet | [`telegram-bot/`](telegram-bot) |
 
 ## Task 1 at a glance
 
