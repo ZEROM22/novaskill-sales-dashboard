@@ -174,3 +174,42 @@ test('polling fallback processes queued updates once and advances the offset', (
   assert.deepEqual(rows.slice(1).map((r) => r[1]), ['poll1@example.com', 'poll2@example.com'])
   assert.equal(env.props.POLL_OFFSET, '12')
 })
+
+test('an address that is only part of a longer token is not saved as a shorter one', () => {
+  const { ctx } = makeEnv()
+  const longLocal = 'a'.repeat(100) + '@mail.ru'
+  for (const text of [longLocal, 'ivan@mail.ru1', 'ivan@mail.ru_x', 'a.b@c@mail.ru', 'ivan@mail.ru@x.com']) {
+    assert.deepEqual([...ctx.extractEmails(text)], [], text)
+  }
+  assert.deepEqual([...ctx.extractEmails('(ivan@mail.ru), <petr@mail.ru>; mailto:olga@mail.ru.')], [
+    'ivan@mail.ru',
+    'petr@mail.ru',
+    'olga@mail.ru',
+  ])
+  assert.deepEqual([...ctx.extractEmails('a'.repeat(64) + '@mail.ru')], ['a'.repeat(64) + '@mail.ru'])
+})
+
+test('a Telegram name that looks like a formula is stored as text', () => {
+  const env = makeEnv()
+  const update = message(1, 'formula@example.com')
+  update.message.from.first_name = '=IMAGE("https://example.com/x.png")'
+  post(env, update)
+  const row = env.sheets.find((s) => s.name === 'Задача 2').cells[1]
+  assert.equal(row[4], `'=IMAGE("https://example.com/x.png")`)
+})
+
+test('at most 10 addresses are saved per message and the reply says so', () => {
+  const env = makeEnv()
+  const text = Array.from({ length: 300 }, (_, i) => `user${i}@example.com`).join(' ')
+  post(env, message(1, text))
+  assert.equal(env.sheets.find((s) => s.name === 'Задача 2').cells.length, 11)
+  const reply = env.sent.at(-1).body.text
+  assert.match(reply, /остальные 290 пропущены/)
+  assert.ok(reply.length <= 4096)
+})
+
+test('an edited message is processed like a new one', () => {
+  const env = makeEnv()
+  post(env, { update_id: 5, edited_message: message(5, 'fixed@example.com').message })
+  assert.equal(env.sheets.find((s) => s.name === 'Задача 2').cells[1][1], 'fixed@example.com')
+})

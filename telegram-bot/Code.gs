@@ -27,7 +27,15 @@ var PROP_SECRET = 'WEBHOOK_SECRET';
 var PROP_URL = 'WEBAPP_URL';
 var PROP_OFFSET = 'POLL_OFFSET';
 
-var EMAIL_RE = /[\p{L}\p{N}](?:[\p{L}\p{N}._%+-]{0,62}[\p{L}\p{N}_%+-])?@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,24}/gu;
+// The look-around guards reject an address that is only part of a longer token, so
+// "ivan@mail.ru1" or a 100-character local part is not saved as a shorter, different address.
+var EMAIL_RE =
+  /(?<![\p{L}\p{N}._%+\-@])[\p{L}\p{N}](?:[\p{L}\p{N}._%+-]{0,62}[\p{L}\p{N}_%+-])?@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,24}(?![\p{L}\p{N}_%+\-@]|\.[\p{L}\p{N}])/gu;
+
+// One message can hold ~300 addresses; a cap keeps the sheet and the reply within limits.
+var MAX_EMAILS_PER_MESSAGE = 10;
+// Telegram rejects messages longer than 4096 characters.
+var MAX_REPLY_LENGTH = 4000;
 
 var TEXT_HELP =
   'Привет! Отправьте сюда email, и он сохранится в Google Таблицу на лист «Задача 2».\n' +
@@ -256,7 +264,8 @@ function removePollingTriggers_() {
 // ---------- Bot logic ----------
 
 function handleUpdate_(update) {
-  var msg = update.message;
+  // An edited message counts too: people fix a typo in the address they already sent.
+  var msg = update.message || update.edited_message;
   if (!msg || !msg.chat) return;
   var text = msg.text || msg.caption || '';
 
@@ -271,10 +280,17 @@ function handleUpdate_(update) {
     return;
   }
 
-  var result = saveEmails_(emails, msg.from || {});
+  var skipped = emails.length - MAX_EMAILS_PER_MESSAGE;
+  var result = saveEmails_(emails.slice(0, MAX_EMAILS_PER_MESSAGE), msg.from || {});
   var parts = [];
   if (result.added.length) parts.push('Сохранено в таблицу: ' + result.added.join(', '));
   if (result.existing.length) parts.push('Уже есть в таблице: ' + result.existing.join(', '));
+  if (skipped > 0) {
+    parts.push(
+      'За одно сообщение сохраняю не больше ' + MAX_EMAILS_PER_MESSAGE + ' адресов, остальные ' + skipped +
+        ' пропущены. Пришлите их отдельным сообщением.',
+    );
+  }
   reply_(msg.chat.id, parts.join('\n'));
 }
 
@@ -313,14 +329,14 @@ function saveEmails_(emails, from) {
     }
     known[email] = true;
     added.push(email);
-    rows.push([now, email, String(from.id || ''), from.username ? '@' + from.username : '', name]);
+    rows.push([now, email, String(from.id || ''), from.username ? '@' + from.username : '', asText_(name)]);
   });
 
   if (rows.length) {
     var start = sheet.getLastRow() + 1;
     var range = sheet.getRange(start, 1, rows.length, HEADERS_TASK2.length);
-    // Plain-text format keeps user-supplied values from being parsed as formulas or numbers.
-    sheet.getRange(start, 2, rows.length, HEADERS_TASK2.length - 1).setNumberFormat('@');
+    // E-mail, ID and username are built from safe characters; plain text keeps the ID a string.
+    sheet.getRange(start, 2, rows.length, 3).setNumberFormat('@');
     range.setValues(rows);
     sheet.getRange(start, 1, rows.length, 1).setNumberFormat('dd.MM.yyyy HH:mm:ss');
   }
@@ -328,6 +344,12 @@ function saveEmails_(emails, from) {
 }
 
 // ---------- Helpers ----------
+
+// The Telegram name is free text that anyone can set, e.g. "=IMAGE(...)". A leading apostrophe
+// makes Sheets store it as text (the apostrophe itself is not shown), so it never runs as a formula.
+function asText_(value) {
+  return value ? "'" + value : '';
+}
 
 function getTask2Sheet_() {
   var ss = SpreadsheetApp.getActive();
@@ -344,7 +366,9 @@ function getTask2Sheet_() {
 }
 
 function reply_(chatId, text) {
-  telegram_('sendMessage', { chat_id: chatId, text: text, disable_web_page_preview: true });
+  if (text.length > MAX_REPLY_LENGTH) text = text.slice(0, MAX_REPLY_LENGTH - 1) + '…';
+  var res = telegram_('sendMessage', { chat_id: chatId, text: text, disable_web_page_preview: true });
+  if (!res.ok) console.error('sendMessage failed: ' + res.description);
 }
 
 function telegram_(method, payload, token) {
