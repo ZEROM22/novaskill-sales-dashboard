@@ -1,0 +1,55 @@
+# Task 2: Telegram bot that writes e-mails to Google Sheets
+
+Send any e-mail to the bot and it appears as a new row on the `Задача 2` sheet of the same
+spreadsheet that holds `Задание №1`. The spreadsheet is the database.
+
+## How it works
+
+```
+Telegram ──webhook POST──▶ Apps Script Web App (doPost) ──▶ sheet "Задача 2"
+                                  │
+                                  └──sendMessage──▶ Telegram (confirmation)
+```
+
+- `Code.gs` is a container-bound Google Apps Script, deployed as a Web App.
+- The webhook URL carries a random secret (`?secret=…`); requests without it are ignored.
+  Apps Script cannot read request headers, so Telegram's `secret_token` header is not usable.
+- Apps Script answers a POST with a `302` redirect, which Telegram treats as a failed delivery
+  and retries. Every `update_id` is remembered for 6 hours (CacheService + LockService), so a
+  retry never adds a second row or a second reply.
+- E-mails are extracted from any text (several per message are fine), lower-cased and stored
+  once. Cells are written as plain text, so user input cannot become a formula.
+- The bot token is kept in Script Properties only; nothing secret is in this repo.
+
+## Setup (about 10 minutes)
+
+1. **Create the bot.** In Telegram open [@BotFather](https://t.me/BotFather), send `/newbot`,
+   pick any display name and a username that starts with `iloyou` and ends with `bot`
+   (for example `iloyou777bot`). Copy the token.
+2. **Create the spreadsheet** at [sheets.new](https://sheets.new).
+3. **Add the script.** Extensions → Apps Script. Replace the contents of `Code.gs` with
+   [`Code.gs`](Code.gs) from this folder. Optionally, in Project Settings enable
+   "Show appsscript.json" and paste [`appsscript.json`](appsscript.json). Save.
+4. **Deploy.** Deploy → New deployment → type "Web app". Execute as: *Me*. Who has access:
+   *Anyone*. Click Deploy, grant the permissions, copy the Web app URL (ends with `/exec`).
+5. **Connect.** Reload the spreadsheet. A **Telegram-бот** menu appears.
+   - `1. Подготовить листы` creates `Задание №1` (filled with the Task 1 answers) and `Задача 2`.
+   - `2. Подключить бота` asks for the token and the `/exec` URL and registers the webhook.
+6. **Share.** Share → General access → *Anyone with the link* → Viewer.
+7. **Check.** Send `test@example.com` to the bot. A row appears on `Задача 2` and the bot replies.
+   `Статус вебхука` in the menu shows the webhook state; a `302 Moved Temporarily` error there
+   is expected and harmless (see above).
+
+After editing `Code.gs`, publish it with Deploy → Manage deployments → Edit → Version: New
+version. The URL stays the same, so the webhook does not need to be set again.
+
+## Tests
+
+The bot logic runs locally against in-memory fakes of the Apps Script services:
+
+```
+node --test telegram-bot/test/code.test.mjs
+```
+
+Covered: e-mail extraction, appending rows, retry de-duplication, already-stored addresses,
+`/start` and non-e-mail messages, secret check, sheet setup.
