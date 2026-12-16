@@ -25,6 +25,7 @@ var TASK1_ROWS = [
 var PROP_TOKEN = 'BOT_TOKEN';
 var PROP_SECRET = 'WEBHOOK_SECRET';
 var PROP_URL = 'WEBAPP_URL';
+var PROP_OFFSET = 'POLL_OFFSET';
 
 var EMAIL_RE = /[\p{L}\p{N}](?:[\p{L}\p{N}._%+-]{0,62}[\p{L}\p{N}_%+-])?@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,24}/gu;
 
@@ -41,7 +42,9 @@ function onOpen() {
     .addItem('2. Подключить бота', 'connectBot')
     .addSeparator()
     .addItem('Статус вебхука', 'showWebhookStatus')
-    .addItem('Отключить вебхук', 'disconnectBot')
+    .addItem('Перезапустить вебхук (сбросить очередь)', 'restartWebhook')
+    .addItem('Резервный режим: опрос раз в минуту', 'enablePolling')
+    .addItem('Отключить бота', 'disconnectBot')
     .addToUi();
 }
 
@@ -110,12 +113,7 @@ function connectBot() {
   values[PROP_URL] = url;
   props.setProperties(values);
 
-  var res = telegram_('setWebhook', {
-    url: url + '?secret=' + secret,
-    allowed_updates: ['message'],
-    drop_pending_updates: true,
-    max_connections: 1,
-  });
+  var res = setWebhook_();
   if (!res.ok) {
     ui.alert('Telegram не принял вебхук: ' + res.description);
     return;
@@ -125,6 +123,27 @@ function connectBot() {
   ui.alert('Бот @' + me.result.username + ' подключён. Отправьте ему email и проверьте лист «' + SHEET_TASK2 + '».');
 }
 
+function setWebhook_() {
+  var props = PropertiesService.getScriptProperties();
+  var url = props.getProperty(PROP_URL);
+  var secret = props.getProperty(PROP_SECRET);
+  if (!url || !secret) return { ok: false, description: 'бот ещё не подключён' };
+  removePollingTriggers_();
+  return telegram_('setWebhook', {
+    url: url + '?secret=' + secret,
+    allowed_updates: ['message'],
+    drop_pending_updates: true,
+    max_connections: 1,
+  });
+}
+
+function restartWebhook() {
+  var res = setWebhook_();
+  SpreadsheetApp.getUi().alert(
+    res.ok ? 'Вебхук перезапущен, зависшие сообщения сброшены. Отправьте боту email ещё раз.' : 'Ошибка: ' + res.description
+  );
+}
+
 function showWebhookStatus() {
   var info = telegram_('getWebhookInfo', {});
   if (!info.ok) {
@@ -132,55 +151,106 @@ function showWebhookStatus() {
     return;
   }
   var r = info.result;
+  var polling = ScriptApp.getProjectTriggers().some(function (t) {
+    return t.getHandlerFunction() === 'pollUpdates';
+  });
   var lines = [
-    'URL: ' + (r.url ? r.url.replace(/\?secret=.*/, '?secret=…') : 'не задан'),
+    'Режим: ' + (r.url ? 'вебхук' : polling ? 'опрос раз в минуту' : 'не подключён'),
+    'URL: ' + (r.url ? r.url.replace(/\?secret=.*/, '?secret=…') : '—'),
     'Ожидают доставки: ' + r.pending_update_count,
     'Последняя ошибка: ' + (r.last_error_message || 'нет'),
-    '',
-    'Ответ «302 Moved Temporarily» ожидаем для Apps Script: сообщения всё равно обрабатываются, повторы отсекаются.',
   ];
+  if (r.last_error_message) {
+    lines.push('', 'Если ошибка свежая и сообщения не доходят, включите «Резервный режим: опрос раз в минуту».');
+  }
   SpreadsheetApp.getUi().alert(lines.join('\n'));
 }
 
 function disconnectBot() {
+  removePollingTriggers_();
   var res = telegram_('deleteWebhook', { drop_pending_updates: true });
-  SpreadsheetApp.getUi().alert(res.ok ? 'Вебхук отключён.' : 'Ошибка: ' + res.description);
+  SpreadsheetApp.getUi().alert(res.ok ? 'Бот отключён.' : 'Ошибка: ' + res.description);
 }
 
 // ---------- Web app endpoints ----------
 
+// Replies go through HtmlService on purpose: ContentService answers with a 302 redirect, which
+// Telegram treats as a failed delivery, so it keeps retrying one update and holds back the rest.
+function respond_(text) {
+  return HtmlService.createHtmlOutput(text);
+}
+
 function doGet() {
-  return ContentService.createTextOutput('ok');
+  return respond_('ok');
 }
 
 function doPost(e) {
-  var props = PropertiesService.getScriptProperties();
-  var secret = props.getProperty(PROP_SECRET);
-  if (!secret || !e || !e.parameter || e.parameter.secret !== secret) {
-    return ContentService.createTextOutput('forbidden');
-  }
+  var secret = PropertiesService.getScriptProperties().getProperty(PROP_SECRET);
+  if (!secret || !e || !e.parameter || e.parameter.secret !== secret) return respond_('forbidden');
 
   var update;
   try {
     update = JSON.parse(e.postData.contents);
   } catch (err) {
-    return ContentService.createTextOutput('bad request');
+    return respond_('bad request');
   }
+  // Always answer 200: an error here must not make Telegram retry and block the queue.
+  try {
+    return respond_(processUpdate_(update));
+  } catch (err) {
+    console.error('Update ' + update.update_id + ' failed: ' + (err && err.stack ? err.stack : err));
+    return respond_('error');
+  }
+}
 
+/** Handles one update exactly once, whether it came from the webhook or from polling. */
+function processUpdate_(update) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    // Apps Script answers with a 302, which Telegram counts as a failure and retries: skip repeats.
     var cache = CacheService.getScriptCache();
     var key = 'upd_' + update.update_id;
-    if (cache.get(key)) return ContentService.createTextOutput('duplicate');
+    if (cache.get(key)) return 'duplicate';
     cache.put(key, '1', 21600);
-
     handleUpdate_(update);
+    return 'ok';
   } finally {
     lock.releaseLock();
   }
-  return ContentService.createTextOutput('ok');
+}
+
+// ---------- Fallback: polling once a minute ----------
+
+function enablePolling() {
+  telegram_('deleteWebhook', { drop_pending_updates: false });
+  removePollingTriggers_();
+  ScriptApp.newTrigger('pollUpdates').timeBased().everyMinutes(1).create();
+  pollUpdates();
+  SpreadsheetApp.getUi().alert('Включён резервный режим: бот проверяет новые сообщения раз в минуту.');
+}
+
+function pollUpdates() {
+  var props = PropertiesService.getScriptProperties();
+  var offset = Number(props.getProperty(PROP_OFFSET) || 0);
+  var res = telegram_('getUpdates', { offset: offset, timeout: 0, allowed_updates: ['message'] });
+  if (!res.ok) {
+    console.error('getUpdates failed: ' + res.description);
+    return;
+  }
+  res.result.forEach(function (update) {
+    try {
+      processUpdate_(update);
+    } catch (err) {
+      console.error('Update ' + update.update_id + ' failed: ' + err);
+    }
+    props.setProperty(PROP_OFFSET, String(update.update_id + 1));
+  });
+}
+
+function removePollingTriggers_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'pollUpdates') ScriptApp.deleteTrigger(t);
+  });
 }
 
 // ---------- Bot logic ----------

@@ -14,9 +14,13 @@ Telegram ──webhook POST──▶ Apps Script Web App (doPost) ──▶ shee
 - `Code.gs` is a container-bound Google Apps Script, deployed as a Web App.
 - The webhook URL carries a random secret (`?secret=…`); requests without it are ignored.
   Apps Script cannot read request headers, so Telegram's `secret_token` header is not usable.
-- Apps Script answers a POST with a `302` redirect, which Telegram treats as a failed delivery
-  and retries. Every `update_id` is remembered for 6 hours (CacheService + LockService), so a
-  retry never adds a second row or a second reply.
+- Responses are built with `HtmlService`, not `ContentService`. `ContentService` output is served
+  through a `302` redirect, which Telegram treats as a failed delivery: it keeps retrying one
+  update and holds back every message after it. Errors are logged and still answered with 200.
+- Every `update_id` is remembered for 6 hours (CacheService + LockService), so a retried update
+  never adds a second row or a second reply.
+- Fallback: menu item `Резервный режим: опрос раз в минуту` deletes the webhook and polls
+  `getUpdates` from a 1-minute time trigger. Replies then take up to a minute.
 - E-mails are extracted from any text (several per message are fine), lower-cased and stored
   once. Cells are written as plain text, so user input cannot become a formula.
 - The bot token is kept in Script Properties only; nothing secret is in this repo.
@@ -37,8 +41,8 @@ Telegram ──webhook POST──▶ Apps Script Web App (doPost) ──▶ shee
    - `2. Подключить бота` asks for the token and the `/exec` URL and registers the webhook.
 6. **Share.** Share → General access → *Anyone with the link* → Viewer.
 7. **Check.** Send `test@example.com` to the bot. A row appears on `Задача 2` and the bot replies.
-   `Статус вебхука` in the menu shows the webhook state; a `302 Moved Temporarily` error there
-   is expected and harmless (see above).
+   `Статус вебхука` in the menu shows the mode, pending updates and the last delivery error.
+   `Перезапустить вебхук` re-registers it and drops stuck updates without asking for the token.
 
 After editing `Code.gs`, publish it with Deploy → Manage deployments → Edit → Version: New
 version. The URL stays the same, so the webhook does not need to be set again.
@@ -52,4 +56,4 @@ node --test telegram-bot/test/code.test.mjs
 ```
 
 Covered: e-mail extraction, appending rows, retry de-duplication, already-stored addresses,
-`/start` and non-e-mail messages, secret check, sheet setup.
+`/start` and non-e-mail messages, secret check, sheet setup, 200 answer on errors, polling.

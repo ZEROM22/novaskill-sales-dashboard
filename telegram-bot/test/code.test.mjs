@@ -44,6 +44,9 @@ function makeEnv() {
   const props = {}
   const cache = {}
   const sent = []
+  const triggers = []
+  const errors = []
+  const queue = []
   const ss = {
     getSheetByName: (n) => sheets.find((s) => s.name === n) || null,
     insertSheet: (n) => { const s = fakeSheet(n); sheets.push(s); return s },
@@ -57,15 +60,27 @@ function makeEnv() {
       getScriptProperties: () => ({
         getProperty: (k) => props[k] ?? null,
         setProperties: (o) => Object.assign(props, o),
+        setProperty: (k, v) => (props[k] = v),
       }),
     },
     CacheService: { getScriptCache: () => ({ get: (k) => cache[k] ?? null, put: (k, v) => (cache[k] = v) }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    ContentService: { createTextOutput: (t) => ({ text: t }) },
+    HtmlService: { createHtmlOutput: (t) => ({ text: t }) },
+    ScriptApp: {
+      getProjectTriggers: () => triggers,
+      deleteTrigger: (t) => triggers.splice(triggers.indexOf(t), 1),
+      newTrigger: (fn) => ({
+        timeBased: () => ({ everyMinutes: () => ({ create: () => triggers.push({ getHandlerFunction: () => fn }) }) }),
+      }),
+    },
+    console: { error: (...a) => errors.push(a.join(' ')) },
     UrlFetchApp: {
       fetch: (url, opts) => {
-        sent.push({ method: url.split('/').pop(), body: JSON.parse(opts.payload) })
-        return { getContentText: () => '{"ok":true,"result":{}}', getResponseCode: () => 200 }
+        const method = url.split('/').pop()
+        const body = JSON.parse(opts.payload)
+        sent.push({ method, body })
+        const result = method === 'getUpdates' ? queue.filter((u) => u.update_id >= (body.offset || 0)) : {}
+        return { getContentText: () => JSON.stringify({ ok: true, result }), getResponseCode: () => 200 }
       },
     },
   }
@@ -73,7 +88,7 @@ function makeEnv() {
   vm.runInContext(source, ctx)
   props.BOT_TOKEN = 'test-token'
   props.WEBHOOK_SECRET = 's3cret'
-  return { ctx, sheets, sent, props }
+  return { ctx, sheets, sent, props, triggers, errors, queue }
 }
 
 const post = (env, update, secret = 's3cret') =>
@@ -139,4 +154,23 @@ test('setupSheets reuses the empty default sheet as "Задание №1"', () =
   env.ctx.setupSheets()
   assert.deepEqual(env.sheets.map((s) => s.name), ['Задание №1', 'Задача 2'])
   assert.equal(env.sheets[0].cells[1][0], '1. Опубликованная страница')
+})
+
+test('a failing update still gets a 200 answer so Telegram does not block the queue', () => {
+  const env = makeEnv()
+  env.ctx.SpreadsheetApp.getActive = () => {
+    throw new Error('sheet unavailable')
+  }
+  assert.equal(post(env, message(1, 'boom@example.com')).text, 'error')
+  assert.equal(env.errors.length, 1)
+})
+
+test('polling fallback processes queued updates once and advances the offset', () => {
+  const env = makeEnv()
+  env.queue.push(message(10, 'poll1@example.com'), message(11, 'poll2@example.com'))
+  env.ctx.pollUpdates()
+  env.ctx.pollUpdates()
+  const rows = env.sheets.find((s) => s.name === 'Задача 2').cells
+  assert.deepEqual(rows.slice(1).map((r) => r[1]), ['poll1@example.com', 'poll2@example.com'])
+  assert.equal(env.props.POLL_OFFSET, '12')
 })

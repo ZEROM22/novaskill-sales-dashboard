@@ -24,9 +24,14 @@ description: Project skill for Task 2 of this repo, a Telegram bot that saves an
 
 ## Known pitfalls
 
-- Apps Script answers a POST with a 302 redirect. Telegram treats that as a failed
-  delivery and may retry the same update. Deduplicate by `update_id`
-  (CacheService + LockService) so a retry never writes a second row or a second reply.
+- Never return `ContentService` output from `doPost`: it is served via a 302 redirect, Telegram
+  counts that as a failed delivery, retries the same update and holds back all later ones
+  (symptom: the bot answers `/start` once and then goes silent). Return `HtmlService` output,
+  which is served with 200, and answer 200 even when handling throws.
+- Still deduplicate by `update_id` (CacheService + LockService) so a retry never writes a
+  second row or a second reply.
+- Keep the polling fallback (`enablePolling`, 1-minute trigger on `pollUpdates`) working; it
+  needs the `script.scriptapp` scope.
 - `ScriptApp.getService().getUrl()` can return a `/dev` URL from the editor; the webhook
   must use the deployed `/exec` URL, so the setup asks for or validates it.
 - Every new code version requires "Manage deployments -> Edit -> New version"; the
@@ -44,8 +49,8 @@ description: Project skill for Task 2 of this repo, a Telegram bot that saves an
 
 ## Verification
 
-1. Menu "Telegram-бот -> Статус вебхука" shows the `/exec` URL and no pending errors
-   other than the known 302 note.
+1. Menu "Telegram-бот -> Статус вебхука" shows the `/exec` URL, 0 pending updates and no
+   recent delivery error.
 2. Send `test@example.com` to the bot: a new row appears within seconds and the bot replies.
 3. Send the same message twice quickly: two rows only if the user sent it twice, never
    duplicates from Telegram retries.
