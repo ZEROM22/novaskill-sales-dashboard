@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+
+# Original assignment page (reference only, not ours to publish)
+Задание/
+
+# Local agent settings
+.claude/settings.local.json
+.claude/launch.json
