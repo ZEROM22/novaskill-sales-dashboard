@@ -18,6 +18,8 @@ interface Props {
 
 export const MIN_MANAGERS = 2
 export const MAX_MANAGERS = 30
+// Width of the native range thumb (Chromium, Firefox); keeps the ticks under the thumb centre.
+const THUMB_PX = 16
 // The utilisation bar shows up to 160 % so a deficit stays visible past the 100 % mark.
 const UTIL_MAX = 1.6
 
@@ -74,7 +76,9 @@ export function StaffingSection(p: Props) {
   const plan = staffPlan(Number(p.schedule))
   const scheduleLabel = p.schedule === '6' ? '6 смен в неделю' : 'график 5/2'
   const contactsPerManager = day.warm / p.managers
-  const markerPos = (v: number) => `${((v - MIN_MANAGERS) / (MAX_MANAGERS - MIN_MANAGERS)) * 100}%`
+  // The thumb centre travels from THUMB/2 to width - THUMB/2, so ticks use the same inset.
+  const markerPos = (v: number) =>
+    `calc(${THUMB_PX / 2}px + (100% - ${THUMB_PX}px) * ${(v - MIN_MANAGERS) / (MAX_MANAGERS - MIN_MANAGERS)})`
 
   return (
     <section className="section staffing" id="staffing" aria-labelledby="staffing-title">
@@ -121,12 +125,10 @@ export function StaffingSection(p: Props) {
                   onChange={(e) => p.onManagersChange(Number(e.target.value))}
                   aria-valuetext={`${p.managers} менеджеров, ${status.label.toLowerCase()}`}
                 />
-                <span className="marker marker-need" style={{ left: markerPos(load.neededOnShift) }}>
-                  нужно {numTrim(load.neededOnShift)}
-                </span>
-                <span className="marker marker-now" style={{ left: markerPos(OUTSOURCE.avgOnShift) }}>
-                  подрядчик {numTrim(OUTSOURCE.avgOnShift)}
-                </span>
+                {/* Ticks only: the values can sit close together (6,9 and 9,2), so their labels
+                    live in the legend below instead of colliding under the track. */}
+                <span className="tick tick-need" style={{ left: markerPos(load.neededOnShift) }} aria-hidden="true" />
+                <span className="tick tick-now" style={{ left: markerPos(OUTSOURCE.avgOnShift) }} aria-hidden="true" />
               </div>
               <button
                 type="button"
@@ -138,6 +140,16 @@ export function StaffingSection(p: Props) {
                 +
               </button>
             </div>
+            <ul className="slider-legend">
+              <li className="slider-legend-need">
+                <span className="tick-key tick-need" aria-hidden="true" />
+                нужно в&nbsp;смене: {numTrim(load.neededOnShift)}
+              </li>
+              <li>
+                <span className="tick-key tick-now" aria-hidden="true" />
+                у&nbsp;подрядчика сейчас: {numTrim(OUTSOURCE.avgOnShift)}
+              </li>
+            </ul>
           </div>
         </div>
 

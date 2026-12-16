@@ -98,6 +98,10 @@ almost doubled in two months.
   fallbacks if the fonts, weights or hero copy change.
 - Phone first screen (360x760) shows the answer and the three evidence numbers without scrolling.
 - Text is at least 12 px; SVG labels count at their rendered size, not viewBox units.
+- No label may overlap another label, tick or line in any state (3 months x 3 day types) at
+  360, 768, 1024 and 1440 px. Values that can sit close together (slider ticks) get a legend
+  instead of labels at the tick; connectors leave a shape at a defined edge, never from under it.
+- Range-slider ticks use the thumb inset: `calc(thumb/2 + (100% - thumb) * fraction)`.
 
 Sources: [Dashboard Design Patterns](https://dashboarddesignpatterns.github.io/patterns.html)
 (Bach et al., IEEE VIS 2022), [Chartability](https://chartability.fizz.studio/),

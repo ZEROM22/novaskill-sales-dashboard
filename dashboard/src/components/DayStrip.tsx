@@ -32,7 +32,14 @@ export function DayStrip() {
   const x1 = x(LEAD_AT)
   const x2 = x(replyAt)
   const winMid = (x(winStart) + x(winEnd)) / 2
-  const arcTop = compact ? 56 : 6
+  const winTop = AXIS_Y - 78
+  const winRight = x(winEnd)
+  // The wait arc leaves the evening window at a defined point instead of sliding out from under
+  // its corner: from the top edge above the lead on desktop, from the right edge on phones,
+  // where the label sits above the narrow window.
+  const arcPath = compact
+    ? `M ${winRight} ${AXIS_Y - 39} C ${x2} ${AXIS_Y - 39}, ${x2} ${AXIS_Y - 39}, ${x2} ${AXIS_Y}`
+    : `M ${x1} ${winTop} C ${x1} 6, ${x2} 6, ${x2} ${AXIS_Y}`
 
   return (
     <figure className={`daystrip ${compact ? 'daystrip-compact' : ''}`}>
@@ -41,15 +48,14 @@ export function DayStrip() {
         role="img"
         aria-label="Сутки с 12:00 до 12:00. Окно 18:30–22:30 содержит 64 % контактов. Заявка в 20:30 при медиане первого касания 8 ч 40 мин получает ответ около 05:10."
       >
-        {/* The arc is drawn first so the evening window covers its start. */}
-        <path d={`M ${x1} ${AXIS_Y} C ${x1} ${arcTop}, ${x2} ${arcTop}, ${x2} ${AXIS_Y}`} className="ds-arc" />
-        <rect x={x(winStart)} y={AXIS_Y - 78} width={x(winEnd) - x(winStart)} height={78} className="ds-window" rx={4} />
+        <path d={arcPath} className="ds-arc" />
+        <rect x={x(winStart)} y={winTop} width={winRight - x(winStart)} height={78} className="ds-window" rx={4} />
         <text x={winMid} y={AXIS_Y - 42} className="ds-window-pct" textAnchor="middle">
           64 %
         </text>
         {/* On phones the 4-hour window is ~55 px wide, too narrow for a legible label inside it. */}
         {compact ? (
-          <text x={x(winEnd)} y={AXIS_Y - 86} className="ds-window-label ds-window-label-out" textAnchor="end">
+          <text x={winMid} y={AXIS_Y - 86} className="ds-window-label ds-window-label-out" textAnchor="middle">
             контактов
           </text>
         ) : (
@@ -68,7 +74,7 @@ export function DayStrip() {
           </g>
         ))}
 
-        <text x={compact ? (x1 + x2) / 2 + 10 : (x(winEnd) + x2) / 2} y={compact ? AXIS_Y - 80 : AXIS_Y - 52} textAnchor="middle" className="ds-arc-label">
+        <text x={(winRight + x2) / 2} y={compact ? AXIS_Y - 50 : AXIS_Y - 52} textAnchor="middle" className="ds-arc-label">
           8 ч 40 мин
         </text>
         <circle cx={x1} cy={AXIS_Y} r={6} className="ds-lead" />
