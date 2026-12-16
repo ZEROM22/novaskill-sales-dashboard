@@ -27,6 +27,10 @@ material only and is not committed.
 
 - Dashboard: Vite + React 19 + TypeScript, plain CSS with custom properties, hand-built SVG
   charts (no chart library), Vitest for the calculation model, Fontsource fonts.
+- The build prerenders the app into `dist/index.html` (`src/entry-server.tsx` +
+  `scripts/prerender.mjs`) and the client hydrates it, so the content is readable without
+  JavaScript. Keep render output deterministic: no `window`/`document` during render, only in
+  effects, handlers or a `useSyncExternalStore` subscription with a server snapshot.
 - Hosting: GitHub Pages via `.github/workflows/deploy-pages.yml` (relative `base`, so any
   static host works).
 - Bot: Google Apps Script bound to the spreadsheet, Telegram Bot API webhook.
@@ -37,7 +41,7 @@ material only and is not committed.
 npm install
 npm run dev      # local dev server
 npm run test     # model unit tests
-npm run build    # type-check + production build into dashboard/dist
+npm run build    # type-check + production build + prerender into dashboard/dist
 npm run preview  # serve the production build
 ```
 

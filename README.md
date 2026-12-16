@@ -47,13 +47,14 @@ cd dashboard
 npm install
 npm run dev      # http://localhost:5173
 npm test         # calculation model tests
-npm run build    # production build in dashboard/dist
+npm run build    # production build in dashboard/dist, prerendered to static HTML
 ```
 
 ### Stack
 
 Vite, React 19, TypeScript, plain CSS, hand-built SVG/CSS charts (no chart library), Vitest,
-self-hosted Golos Text and Unbounded fonts (Fontsource). Deployed to GitHub Pages by
+self-hosted Golos Text and Unbounded fonts (Fontsource). The build prerenders the page to static
+HTML and React hydrates it, so the content is readable without JavaScript. Deployed to GitHub Pages by
 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml).
 
 ## Task 2 at a glance

@@ -116,6 +116,8 @@ WCAG 2.2 SC 1.4.11 Non-text Contrast.
 
 - [ ] `npm run test` passes (model formulas).
 - [ ] `npm run build` passes with no TypeScript errors.
+- [ ] `dist/index.html` contains the decision text (prerender worked) and the production
+      preview logs no hydration errors in the console.
 - [ ] All four mandatory interactions change visible content.
 - [ ] No number contradicts another block or the docs (8 / 10 / 12, 6.9, 48 h, 64 %).
 - [ ] 360 px width: no horizontal scroll.
