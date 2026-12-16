@@ -36,14 +36,20 @@ description: Project skill for Task 2 of this repo, a Telegram bot that saves an
   must use the deployed `/exec` URL, so the setup asks for or validates it.
 - Every new code version requires "Manage deployments -> Edit -> New version"; the
   URL stays the same.
-- Write emails as plain text and prefix nothing; guard against formula injection by
-  rejecting values that start with `=`, `+`, `-` or `@` (the e-mail regex already does).
+- Formula injection: `setValues` treats a string starting with `=` as a formula. E-mails
+  cannot start with it (the regex requires a letter or digit); the free-text Telegram name is
+  written with a leading `'` so Sheets keeps it as text.
+- The e-mail regex has look-behind/look-ahead guards; without them it returns a shorter
+  substring of an invalid token (`ivan@mail.ru1` -> `ivan@mail.ru`).
+- Cap addresses per message (10) and the reply length (< 4096), or a 300-address message
+  writes 300 rows and the reply silently fails.
+- Handle `edited_message` as well as `message`.
 
 ## Behaviour
 
 - `/start`, `/help`: short instruction in Russian.
 - A message containing one or more e-mails: each valid address is appended as a row
-  `[received at, e-mail, Telegram user id, username, full name, source message id]`,
+  `[received at, e-mail, Telegram user id, username, full name]` (up to 10 per message),
   then the bot confirms which addresses were saved.
 - Anything else: the bot explains that it expects an e-mail.
 
@@ -54,3 +60,5 @@ description: Project skill for Task 2 of this repo, a Telegram bot that saves an
 2. Send `test@example.com` to the bot: a new row appears within seconds and the bot replies.
 3. Send the same message twice quickly: two rows only if the user sent it twice, never
    duplicates from Telegram retries.
+4. Set your Telegram first name to `=1+1`, send an address: the "Имя" cell shows `=1+1`,
+   not `2`. Restore the name afterwards.

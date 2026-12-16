@@ -21,8 +21,14 @@ Telegram ──webhook POST──▶ Apps Script Web App (doPost) ──▶ shee
   never adds a second row or a second reply.
 - Fallback: menu item `Резервный режим: опрос раз в минуту` deletes the webhook and polls
   `getUpdates` from a 1-minute time trigger. Replies then take up to a minute.
-- E-mails are extracted from any text (several per message are fine), lower-cased and stored
-  once. Cells are written as plain text, so user input cannot become a formula.
+- E-mails are extracted from any text or caption, lower-cased and stored once. An address
+  must stand on its own: `ivan@mail.ru1` or a 100-character local part is rejected instead of
+  being cut down to a different, shorter address.
+- At most 10 addresses are saved per message; the reply says how many were skipped and is
+  kept under Telegram's 4096-character limit.
+- Edited messages are processed too, so fixing a typo in a sent address works.
+- The Telegram name is free text, so it is written with a leading apostrophe: Sheets stores
+  it as text (the apostrophe is hidden) and `=IMAGE(...)` as a name never runs as a formula.
 - The bot token is kept in Script Properties only; nothing secret is in this repo.
 
 ## Setup (about 10 minutes)
