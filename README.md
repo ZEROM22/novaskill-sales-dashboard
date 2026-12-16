@@ -23,19 +23,22 @@ peaks.
 15 minutes, while 64 % of contacts arrive between 18:30 and 22:30 and hot requests convert to
 full payment 6 times better than warm contacts.
 
-The page has six blocks: decision with a 24-hour "evening window" chart, flow dynamics, response
-speed and contractor capacity, funnel, staffing simulator with headcount ladder, and the final
-recommendation. Interactive elements:
+The page has six blocks: decision with a 24-hour "evening window" chart, response speed and
+contractor capacity, flow dynamics, funnel, staffing simulator with headcount ladder, and the
+final recommendation. Interactive elements:
 
-1. Period switch (June / July / August) in the sticky header; the month bars are clickable too.
-   KPIs, the highlighted bars, the funnel's per-day numbers and the simulator's normal day change.
+1. Period switch (June / July / August) in a sticky filter bar right above the three blocks it
+   changes; the month columns are clickable too. KPIs, the highlighted columns, the funnel's
+   per-day numbers and the simulator's normal day change.
 2. Funnel switch: warm contacts vs hot requests, with the other funnel shown as an outline.
 3. "Managers on shift" slider with +/- buttons and a day-type switch (normal day, launch, launch
    peak): recalculates load per manager, utilisation and the Deficit / Balance / Reserve status.
 4. "Show recommendation" button: opens a dialog that leads to the decision block.
 5. Schedule switch (6 shifts / 5/2) for the headcount ladder.
 
-How the headcount is derived: [docs/staffing-model.md](docs/staffing-model.md).
+How the headcount is derived: [docs/staffing-model.md](docs/staffing-model.md). Chart and
+layout rules, with the methodology they come from, are in the project skill
+[`.claude/skills/novaskill-sales-dashboard/SKILL.md`](.claude/skills/novaskill-sales-dashboard/SKILL.md).
 
 ### Run locally
 

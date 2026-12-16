@@ -16,7 +16,8 @@ Read together with `../frontend-design/SKILL.md` (visual direction) and
 - Shows KPIs, dynamics, funnel, team load and the staffing calculation.
 - States a management decision: go in-house or not, why, and how.
 - Mandatory interactive elements (all must change something visible):
-  1. Period switch June / July / August: changes KPIs and the highlighted chart bar.
+  1. Period switch June / July / August: a sticky filter bar placed directly above the three
+     blocks it changes (flow, funnel, load simulator); the month columns select too.
   2. Funnel switch: warm contacts vs hot requests.
   3. "Managers on shift" slider: recalculates load per manager and the status
      Deficit / Balance / Reserve.
@@ -73,14 +74,38 @@ schedule, not headcount (the contractor already has 9.2 on shift against 6.9 nee
 requests convert to full payment 6x better than warm contacts (43 % vs 7 %), and the flow
 almost doubled in two months.
 
+## Chart and dashboard rules (checked against the sources below)
+
+- Page order follows the story: decision (hero) -> why (speed) -> period-scoped evidence
+  (flow, funnel, simulator) -> plan. A filter sits above exactly what it scopes; global
+  actions (the recommendation) live in the top bar.
+- Bar length is proportional to the value from a zero baseline. A bar owns its own plot area;
+  value and category labels sit outside it so they never squeeze the bar.
+- Magnitude bars have no background track; tracks are only for shares of a whole
+  (response-time shares, funnel per 100, utilisation).
+- One series, one colour. Emphasis = the selected month in colour, the rest in grey.
+  Red/green are reserved for the load status, always with an icon and a word.
+- Deltas of lead volume are neutral (muted text + arrow): more leads is load, not "good".
+- Two series with different magnitudes get two charts with their own zero-based scales and a
+  visible note saying so; never a dual axis.
+- Data marks reach 3:1 contrast on white (WCAG 1.4.11) or carry direct value labels.
+- Legends exist whenever two series share a chart (funnel: fill vs dashed outline).
+- Proportional figures for big standalone numbers; tabular figures only in aligned columns.
+- Every derived number is marked with "≈" or explained next to it.
+
+Sources: [Dashboard Design Patterns](https://dashboarddesignpatterns.github.io/patterns.html)
+(Bach et al., IEEE VIS 2022), [Chartability](https://chartability.fizz.studio/),
+[ONS bar chart guidance](https://service-manual.ons.gov.uk/data-visualisation/chart-types/bar-charts),
+WCAG 2.2 SC 1.4.11 Non-text Contrast.
+
 ## Design system
 
 - Concept: "the evening shift". The memorable element is the 24-hour strip in the hero that
   shows the 18:30-22:30 window holding 64 % of contacts against an 8 h 40 min median reply.
 - Colours: ink `#16233B`, muted `#556070`, page `#F2F4F7`, surface `#FFFFFF`,
   line `#DCE1E8`, evening navy `#1D2F4F` (primary), lamp amber `#E8A317`
-  (fills only; amber text uses `#8A5300`), deficit `#B3261E`, balance `#0F7A5C`,
-  reserve `#2F5FA7`.
+  (UI fills only; amber text uses `#8A5300`; amber data marks use `#BF8400`),
+  de-emphasised bars `#AEB9CA`, deficit `#B3261E`, balance `#0F7A5C`, reserve `#2F5FA7`.
 - Type: Unbounded (display and big numbers), Golos Text (body and UI), both self-hosted
   through Fontsource with Cyrillic subsets; tabular figures for numbers.
 - Radius scale: 6 px controls, 10 px panels, 14 px dialog.
