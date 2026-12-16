@@ -24,8 +24,7 @@ export function FunnelSection({ funnel, onFunnelChange, month }: Props) {
         <div className="section-head-text">
           <h2 id="funnel-title">Горячую заявку нельзя заставлять ждать</h2>
           <p>
-            Из&nbsp;100 горячих заявок полностью оплачивают 43, из&nbsp;100 тёплых контактов&nbsp;— 7. Контурами показана
-            вторая воронка для сравнения.
+            Из&nbsp;100 горячих заявок полностью оплачивают 43, из&nbsp;100 тёплых контактов&nbsp;— 7.
           </p>
         </div>
         <Segmented
@@ -40,24 +39,36 @@ export function FunnelSection({ funnel, onFunnelChange, month }: Props) {
       </header>
 
       <div className="funnel-grid">
-        <ol className={`funnel-bars funnel-${funnel}`} aria-live="polite">
-          {stages.map((s, i) => (
-            <li key={s.label}>
-              <span className="funnel-label">{s.label}</span>
-              <span className="funnel-track">
-                <span className="funnel-ghost" style={{ width: `${otherStages[i].per100}%` }} aria-hidden="true" />
-                <span className="funnel-fill" style={{ width: `${s.per100}%` }} />
-              </span>
-              <span className="funnel-value">
-                {s.per100}
-                <small> из 100</small>
-              </span>
-              <span className="funnel-day">
-                ≈&nbsp;{numTrim(funnelPerDay(perDay, s.per100), 0)} в&nbsp;день
-              </span>
+        <div className="funnel-panel">
+          <ul className="legend" aria-label="Обозначения">
+            <li>
+              <span className={`key key-fill key-${funnel}`} aria-hidden="true" />
+              {f.label}
             </li>
-          ))}
-        </ol>
+            <li>
+              <span className="key key-ghost" aria-hidden="true" />
+              {other.label}, для&nbsp;сравнения
+            </li>
+          </ul>
+          <ol className={`funnel-bars funnel-${funnel}`} aria-live="polite">
+            {stages.map((s, i) => (
+              <li key={s.label}>
+                <span className="funnel-label">{s.label}</span>
+                <span className="funnel-track">
+                  <span className="funnel-ghost" style={{ width: `${otherStages[i].per100}%` }} aria-hidden="true" />
+                  <span className="funnel-fill" style={{ width: `${s.per100}%` }} />
+                </span>
+                <span className="funnel-value">
+                  {s.per100}
+                  <small> из 100</small>
+                </span>
+                <span className="funnel-day">
+                  ≈&nbsp;{numTrim(funnelPerDay(perDay, s.per100), 0)} в&nbsp;день
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
 
         <aside className="funnel-aside">
           <p className="funnel-big">{paid}&nbsp;%</p>

@@ -18,6 +18,8 @@ interface Props {
 
 export const MIN_MANAGERS = 2
 export const MAX_MANAGERS = 30
+// The utilisation bar shows up to 160 % so a deficit stays visible past the 100 % mark.
+const UTIL_MAX = 1.6
 
 const STATUS: Record<LoadStatus, { label: string; text: string }> = {
   deficit: {
@@ -151,8 +153,10 @@ export function StaffingSection(p: Props) {
             </span>
           </p>
           <div className="util" aria-hidden="true">
-            <span className="util-fill" style={{ width: `${Math.min(load.utilisation, 1.6) / 1.6 * 100}%` }} />
-            <span className="util-cap" style={{ left: `${100 / 1.6}%` }} />
+            <span className="util-fill" style={{ width: `${(Math.min(load.utilisation, UTIL_MAX) / UTIL_MAX) * 100}%` }} />
+            <span className="util-cap" style={{ left: `${100 / UTIL_MAX}%` }}>
+              <span className="util-cap-label">100&nbsp;% = {STAFFING.usefulHoursPerShift}&nbsp;ч</span>
+            </span>
           </div>
           <dl className="sim-meta">
             <div>

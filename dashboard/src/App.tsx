@@ -34,7 +34,7 @@ export default function App() {
 
   return (
     <>
-      <a className="skip" href="#flow">
+      <a className="skip" href="#speed">
         К данным
       </a>
       <header className="topbar">
@@ -43,7 +43,6 @@ export default function App() {
             <span className="brand-name">NovaSkill</span>
             <span className="brand-sub">отдел продаж, июнь–август 2026</span>
           </p>
-          <Segmented label="Период" options={PERIODS} value={month} onChange={setMonth} className="topbar-period" />
           <button type="button" className="btn btn-primary btn-small topbar-cta" onClick={() => setDialogOpen(true)}>
             Показать рекомендацию
           </button>
@@ -52,18 +51,28 @@ export default function App() {
 
       <main>
         <Hero onShowRecommendation={() => setDialogOpen(true)} />
-        <FlowSection month={month} onMonthChange={setMonth} />
         <SpeedSection />
-        <FunnelSection funnel={funnel} onFunnelChange={setFunnel} month={month} />
-        <StaffingSection
-          month={month}
-          managers={managers}
-          onManagersChange={setManagers}
-          dayType={dayType}
-          onDayTypeChange={setDayType}
-          schedule={schedule}
-          onScheduleChange={setSchedule}
-        />
+
+        {/* The period filter sits above, and sticks over, exactly the blocks it changes. */}
+        <div className="period-scope">
+          <div className="period-bar" role="region" aria-label="Фильтр периода">
+            <div className="period-bar-inner">
+              <Segmented label="Период" options={PERIODS} value={month} onChange={setMonth} />
+              <p className="period-bar-note">Период меняет поток, воронку и&nbsp;расчёт загрузки ниже</p>
+            </div>
+          </div>
+          <FlowSection month={month} onMonthChange={setMonth} />
+          <FunnelSection funnel={funnel} onFunnelChange={setFunnel} month={month} />
+          <StaffingSection
+            month={month}
+            managers={managers}
+            onManagersChange={setManagers}
+            dayType={dayType}
+            onDayTypeChange={setDayType}
+            schedule={schedule}
+            onScheduleChange={setSchedule}
+          />
+        </div>
         <DecisionSection />
       </main>
 

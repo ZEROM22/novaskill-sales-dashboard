@@ -20,7 +20,7 @@ export function SpeedSection() {
         <div className="speed-main">
           <p className="speed-median">
             <span className="speed-median-value">8&nbsp;ч&nbsp;40&nbsp;мин</span>
-            <span>медиана первого касания</span>
+            <span>медиана первого касания; цель после перехода — 15&nbsp;минут для&nbsp;горячих заявок</span>
           </p>
           <ul className="share-bars">
             {speedRows.map((r) => (
@@ -51,14 +51,16 @@ export function SpeedSection() {
               <dd>{numTrim(OUTSOURCE.avgOnShift)}</dd>
             </div>
             <div>
-              <dt>попыток звонка и&nbsp;сообщений на&nbsp;человека в&nbsp;день</dt>
-              <dd>
-                {OUTSOURCE.callAttemptsPerDay} + {OUTSOURCE.messagesPerDay}
-              </dd>
+              <dt>попыток звонка на&nbsp;человека в&nbsp;день</dt>
+              <dd>{OUTSOURCE.callAttemptsPerDay}</dd>
+            </div>
+            <div>
+              <dt>сообщений на&nbsp;человека в&nbsp;день</dt>
+              <dd>{OUTSOURCE.messagesPerDay}</dd>
             </div>
             <div>
               <dt>на&nbsp;телефоне, включая гудки</dt>
-              <dd>{numTrim(phoneHours)}&nbsp;ч</dd>
+              <dd>≈&nbsp;{numTrim(phoneHours)}&nbsp;ч</dd>
             </div>
             <div>
               <dt>зафиксированной активности на&nbsp;человека</dt>

@@ -7,6 +7,15 @@ interface Props {
   onMonthChange: (m: MonthId) => void
 }
 
+// Neutral colour on purpose: more leads is neither good nor bad for this decision, it is load.
+function Delta({ value }: { value: number }) {
+  return (
+    <span className="delta">
+      <span aria-hidden="true">{value >= 0 ? '↑' : '↓'}</span> {signedPct(value)} к&nbsp;июню
+    </span>
+  )
+}
+
 function Columns({
   title,
   pick,
@@ -30,8 +39,11 @@ function Columns({
               aria-label={`${m.label}: ${v} в день`}
               onClick={() => onMonthChange(m.id)}
             >
-              <span className="column-value">{v}</span>
-              <span className="column-bar" style={{ height: `${(v / max) * 100}%` }} />
+              <span className="column-area" aria-hidden="true">
+                <span className="column-bar" style={{ height: `${(v / max) * 100}%` }}>
+                  <span className="column-value">{v}</span>
+                </span>
+              </span>
               <span className="column-label">{m.short}</span>
             </button>
           )
@@ -47,16 +59,16 @@ export function FlowSection({ month, onMonthChange }: Props) {
   const isJune = m.id === 'jun'
   const launchMax = LAUNCH.peakWarmPerDay
   const launchRows = [
-    { label: `Обычный день, ${m.label.toLowerCase()}`, value: m.warmPerDay, tone: 'base' },
-    { label: 'День живого запуска, в среднем', value: LAUNCH.avgWarmPerDay, tone: 'launch' },
-    { label: 'Пик запуска', value: LAUNCH.peakWarmPerDay, tone: 'peak' },
+    { label: `Обычный день, ${m.label.toLowerCase()}`, value: m.warmPerDay },
+    { label: 'День живого запуска, в среднем', value: LAUNCH.avgWarmPerDay },
+    { label: 'Пик запуска', value: LAUNCH.peakWarmPerDay },
   ]
 
   return (
     <section className="section flow" id="flow" aria-labelledby="flow-title">
       <header className="section-head">
         <h2 id="flow-title">Поток почти удвоился за&nbsp;лето</h2>
-        <p>Переключите месяц: меняются показатели и&nbsp;подсветка на&nbsp;графиках. Столбцы тоже кликабельны.</p>
+        <p>Выбранный месяц выделен цветом; месяц можно выбрать и&nbsp;кликом по&nbsp;столбцу.</p>
       </header>
 
       <div className="flow-grid">
@@ -65,14 +77,14 @@ export function FlowSection({ month, onMonthChange }: Props) {
             <dt>Новые тёплые контакты в&nbsp;день, {m.label.toLowerCase()}</dt>
             <dd>
               {m.warmPerDay}
-              {!isJune && <span className="delta">{signedPct(growth(june.warmPerDay, m.warmPerDay))} к&nbsp;июню</span>}
+              {!isJune && <Delta value={growth(june.warmPerDay, m.warmPerDay)} />}
             </dd>
           </div>
           <div className="kpi">
             <dt>Горячие заявки в&nbsp;день</dt>
             <dd>
               {m.hotPerDay}
-              {!isJune && <span className="delta">{signedPct(growth(june.hotPerDay, m.hotPerDay))}</span>}
+              {!isJune && <Delta value={growth(june.hotPerDay, m.hotPerDay)} />}
             </dd>
           </div>
           <div className="kpi">
@@ -92,6 +104,7 @@ export function FlowSection({ month, onMonthChange }: Props) {
         <div className="flow-charts">
           <Columns title="Тёплые контакты в день" pick={(x) => x.warmPerDay} month={month} onMonthChange={onMonthChange} tone="navy" />
           <Columns title="Горячие заявки в день" pick={(x) => x.hotPerDay} month={month} onMonthChange={onMonthChange} tone="amber" />
+          <p className="flow-charts-note">У&nbsp;каждого графика своя шкала от&nbsp;нуля: горячих заявок в&nbsp;≈10&nbsp;раз меньше.</p>
         </div>
       </div>
 
@@ -100,14 +113,15 @@ export function FlowSection({ month, onMonthChange }: Props) {
           <h3>
             Пик запуска в&nbsp;{numTrim(LAUNCH.peakWarmPerDay / m.warmPerDay)}&nbsp;раза выше обычного дня ({m.label.toLowerCase()})
           </h3>
+          <p className="note">Новые тёплые контакты в&nbsp;день</p>
           <ul className="hbars">
             {launchRows.map((r) => (
-              <li key={r.label} className={`hbar hbar-${r.tone}`}>
+              <li key={r.label} className="hbar">
                 <span className="hbar-label">{r.label}</span>
-                <span className="hbar-track">
-                  <span className="hbar-fill" style={{ width: `${(r.value / launchMax) * 100}%` }} />
+                <span className="hbar-plot">
+                  <span className="hbar-fill" style={{ width: `calc((100% - 3.5em) * ${r.value / launchMax})` }} />
+                  <span className="hbar-value">{r.value}</span>
                 </span>
-                <span className="hbar-value">{r.value}</span>
               </li>
             ))}
           </ul>
