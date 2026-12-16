@@ -77,8 +77,10 @@ export function StaffingSection(p: Props) {
   const scheduleLabel = p.schedule === '6' ? '6 смен в неделю' : 'график 5/2'
   const contactsPerManager = day.warm / p.managers
   // The thumb centre travels from THUMB/2 to width - THUMB/2, so ticks use the same inset.
-  const markerPos = (v: number) =>
-    `calc(${THUMB_PX / 2}px + (100% - ${THUMB_PX}px) * ${(v - MIN_MANAGERS) / (MAX_MANAGERS - MIN_MANAGERS)})`
+  const share = (v: number) => (v - MIN_MANAGERS) / (MAX_MANAGERS - MIN_MANAGERS)
+  const markerPos = (v: number) => `calc(${THUMB_PX / 2}px + (100% - ${THUMB_PX}px) * ${share(v)})`
+  // Near the ends of the track a centred label would run into the −/+ buttons: align it inwards.
+  const flagAlign = (v: number) => (share(v) < 0.25 ? 'start' : share(v) > 0.75 ? 'end' : 'center')
 
   return (
     <section className="section staffing" id="staffing" aria-labelledby="staffing-title">
@@ -125,10 +127,14 @@ export function StaffingSection(p: Props) {
                   onChange={(e) => p.onManagersChange(Number(e.target.value))}
                   aria-valuetext={`${p.managers} менеджеров, ${status.label.toLowerCase()}`}
                 />
-                {/* Ticks only: the values can sit close together (6,9 and 9,2), so their labels
-                    live in the legend below instead of colliding under the track. */}
-                <span className="tick tick-need" style={{ left: markerPos(load.neededOnShift) }} aria-hidden="true" />
-                <span className="tick tick-now" style={{ left: markerPos(OUTSOURCE.avgOnShift) }} aria-hidden="true" />
+                {/* The two values can sit close together (6,9 and 9,2), so they are labelled on
+                    opposite sides of the track: the contractor above, the need below. */}
+                <span className={`flag flag-now flag-${flagAlign(OUTSOURCE.avgOnShift)}`} style={{ left: markerPos(OUTSOURCE.avgOnShift) }}>
+                  <span className="flag-text">у&nbsp;подрядчика {numTrim(OUTSOURCE.avgOnShift)}</span>
+                </span>
+                <span className={`flag flag-need flag-${flagAlign(load.neededOnShift)}`} style={{ left: markerPos(load.neededOnShift) }}>
+                  <span className="flag-text">нужно {numTrim(load.neededOnShift)}</span>
+                </span>
               </div>
               <button
                 type="button"
@@ -140,16 +146,6 @@ export function StaffingSection(p: Props) {
                 +
               </button>
             </div>
-            <ul className="slider-legend">
-              <li className="slider-legend-need">
-                <span className="tick-key tick-need" aria-hidden="true" />
-                нужно в&nbsp;смене: {numTrim(load.neededOnShift)}
-              </li>
-              <li>
-                <span className="tick-key tick-now" aria-hidden="true" />
-                у&nbsp;подрядчика сейчас: {numTrim(OUTSOURCE.avgOnShift)}
-              </li>
-            </ul>
           </div>
         </div>
 

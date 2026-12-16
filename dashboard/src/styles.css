@@ -419,14 +419,15 @@ button {
   font-size: 13px;
 }
 
-.ds-arc {
+.ds-span {
   fill: none;
-  stroke: #ffffff;
+  stroke: var(--on-navy-muted);
   stroke-width: 2;
-  stroke-dasharray: 5 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
-.ds-arc-label {
+.ds-span-label {
   fill: #ffffff;
   font-weight: 600;
   font-size: 14px;
@@ -454,15 +455,16 @@ button {
 }
 
 .daystrip-compact .ds-window-pct {
-  font-size: 15px;
+  font-size: 20px;
+  fill: var(--amber);
 }
 
-.daystrip-compact .ds-window-label-out {
-  font-size: 14px;
+.daystrip-compact .ds-window-label {
+  font-size: 13px;
   fill: var(--on-navy-muted);
 }
 
-.daystrip-compact .ds-arc-label {
+.daystrip-compact .ds-span-label {
   font-size: 13px;
 }
 
@@ -1058,7 +1060,12 @@ button {
 
 .slider-track {
   position: relative;
-  padding-bottom: 6px;
+  padding: 26px 0 34px;
+}
+
+/* Keep the −/+ buttons level with the range input, below the upper flag row. */
+.slider-row .step {
+  margin-top: 26px;
 }
 
 .slider input[type='range'] {
@@ -1069,48 +1076,63 @@ button {
   cursor: pointer;
 }
 
-.tick {
+/* Reference values as flags: contractor above the track, need below, so they never collide. */
+.flag {
   position: absolute;
-  top: 32px;
-  height: 14px;
-  transform: translateX(-1px);
-}
-
-.tick,
-.tick-key {
   width: 0;
-  border-left: 2px solid var(--balance);
+  font-size: 0.85rem;
+  line-height: 18px;
 }
 
-.tick-now {
-  border-left: 2px dashed var(--muted);
+.flag::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  width: 2px;
+  background: currentColor;
 }
 
-.slider-legend {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin-top: 6px;
-  padding-left: 56px;
+.flag-text {
+  position: absolute;
+  white-space: nowrap;
+}
+
+.flag-center .flag-text {
+  left: 0;
+  transform: translateX(-50%);
+}
+
+.flag-start .flag-text {
+  left: -1px;
+}
+
+.flag-end .flag-text {
+  right: -1px;
+}
+
+.flag-now {
+  top: 0;
   color: var(--muted);
-  font-size: 0.875rem;
 }
 
-.slider-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.flag-now::before {
+  top: 19px;
+  height: 17px;
 }
 
-.slider-legend-need {
+.flag-need {
+  top: 60px;
   color: var(--balance);
   font-weight: 600;
 }
 
-.tick-key {
-  display: inline-block;
-  height: 14px;
+.flag-need::before {
+  top: 0;
+  height: 12px;
+}
+
+.flag-need .flag-text {
+  top: 13px;
 }
 
 .sim-result {

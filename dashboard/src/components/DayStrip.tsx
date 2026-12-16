@@ -21,7 +21,7 @@ export function DayStrip() {
   // Compact mode keeps the viewBox close to the real pixel width so text stays legible on phones.
   const W = compact ? 360 : 1000
   const PAD = compact ? 14 : 24
-  const AXIS_Y = compact ? 140 : 130
+  const AXIS_Y = compact ? 124 : 130
   const ticks = compact ? [12, 18, 24, 30, 36] : [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36]
   const H = AXIS_Y + 58
   const x = (hour: number) => PAD + ((hour - START_HOUR) / 24) * (W - PAD * 2)
@@ -31,15 +31,13 @@ export function DayStrip() {
   const replyAt = LEAD_AT + SPEED.medianFirstTouchMinutes / 60
   const x1 = x(LEAD_AT)
   const x2 = x(replyAt)
-  const winMid = (x(winStart) + x(winEnd)) / 2
+  const winLeft = x(winStart)
   const winTop = AXIS_Y - 78
-  const winRight = x(winEnd)
-  // The wait arc leaves the evening window at a defined point instead of sliding out from under
-  // its corner: from the top edge above the lead on desktop, from the right edge on phones,
-  // where the label sits above the narrow window.
-  const arcPath = compact
-    ? `M ${winRight} ${AXIS_Y - 39} C ${x2} ${AXIS_Y - 39}, ${x2} ${AXIS_Y - 39}, ${x2} ${AXIS_Y}`
-    : `M ${x1} ${winTop} C ${x1} 6, ${x2} 6, ${x2} ${AXIS_Y}`
+  const winMid = (winLeft + x(winEnd)) / 2
+  // The wait is a duration on a time axis, so it is drawn as a span (bracket) from the lead
+  // to the reply rather than a curve. The left leg starts at the window's top edge.
+  const spanY = winTop - 18
+  const replyR = 6
 
   return (
     <figure className={`daystrip ${compact ? 'daystrip-compact' : ''}`}>
@@ -48,21 +46,32 @@ export function DayStrip() {
         role="img"
         aria-label="Сутки с 12:00 до 12:00. Окно 18:30–22:30 содержит 64 % контактов. Заявка в 20:30 при медиане первого касания 8 ч 40 мин получает ответ около 05:10."
       >
-        <path d={arcPath} className="ds-arc" />
-        <rect x={x(winStart)} y={winTop} width={winRight - x(winStart)} height={78} className="ds-window" rx={4} />
-        <text x={winMid} y={AXIS_Y - 42} className="ds-window-pct" textAnchor="middle">
-          64 %
-        </text>
-        {/* On phones the 4-hour window is ~55 px wide, too narrow for a legible label inside it. */}
+        <rect x={winLeft} y={winTop} width={x(winEnd) - winLeft} height={78} className="ds-window" rx={4} />
         {compact ? (
-          <text x={winMid} y={AXIS_Y - 86} className="ds-window-label ds-window-label-out" textAnchor="middle">
-            контактов
-          </text>
+          // On phones the 4-hour window is ~55 px wide: its label sits to the left, in the empty afternoon.
+          <>
+            <text x={winLeft - 8} y={AXIS_Y - 44} className="ds-window-pct" textAnchor="end">
+              64 %
+            </text>
+            <text x={winLeft - 8} y={AXIS_Y - 24} className="ds-window-label" textAnchor="end">
+              контактов
+            </text>
+          </>
         ) : (
-          <text x={winMid} y={AXIS_Y - 20} className="ds-window-label" textAnchor="middle">
-            контактов
-          </text>
+          <>
+            <text x={winMid} y={AXIS_Y - 42} className="ds-window-pct" textAnchor="middle">
+              64 %
+            </text>
+            <text x={winMid} y={AXIS_Y - 20} className="ds-window-label" textAnchor="middle">
+              контактов
+            </text>
+          </>
         )}
+
+        <path d={`M ${x1} ${winTop} V ${spanY} H ${x2} V ${AXIS_Y - replyR - 3}`} className="ds-span" />
+        <text x={(x1 + x2) / 2} y={spanY - 10} textAnchor="middle" className="ds-span-label">
+          ожидание 8 ч 40 мин
+        </text>
 
         <line x1={PAD} x2={W - PAD} y1={AXIS_Y} y2={AXIS_Y} className="ds-axis" />
         {ticks.map((t) => (
@@ -74,11 +83,8 @@ export function DayStrip() {
           </g>
         ))}
 
-        <text x={(winRight + x2) / 2} y={compact ? AXIS_Y - 50 : AXIS_Y - 52} textAnchor="middle" className="ds-arc-label">
-          8 ч 40 мин
-        </text>
         <circle cx={x1} cy={AXIS_Y} r={6} className="ds-lead" />
-        <circle cx={x2} cy={AXIS_Y} r={6} className="ds-reply" />
+        <circle cx={x2} cy={AXIS_Y} r={replyR} className="ds-reply" />
         <text x={x1} y={AXIS_Y + 50} textAnchor="middle" className="ds-lead-label">
           заявка 20:30
         </text>
