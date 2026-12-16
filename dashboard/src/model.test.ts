@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import { FUNNELS, MONTHS } from './data'
+import {
+  LAUNCH_NEEDS,
+  OUTSOURCE_CAPACITY_HOURS,
+  funnelPerDay,
+  growth,
+  hoursNeeded,
+  loadFor,
+  monthById,
+  staffPlan,
+  warmPerHot,
+} from './model'
+
+describe('flow', () => {
+  it('August has ~9.8 warm contacts per hot request, as stated in the brief', () => {
+    expect(warmPerHot(monthById('aug'))).toBeCloseTo(9.8, 1)
+  })
+
+  it('warm flow grew ~91 % from June to August', () => {
+    expect(growth(92, 176)).toBeCloseTo(0.913, 3)
+  })
+})
+
+describe('hours needed', () => {
+  it('August baseline is 48 hours', () => {
+    expect(hoursNeeded(176)).toBe(48)
+  })
+
+  it('scales linearly with warm contacts', () => {
+    expect(hoursNeeded(88)).toBe(24)
+  })
+})
+
+describe('load status', () => {
+  it('7 managers on an August day is a balance (98 %)', () => {
+    const r = loadFor(176, 7)
+    expect(r.status).toBe('balance')
+    expect(r.utilisation).toBeCloseTo(0.98, 2)
+  })
+
+  it('6 managers is a deficit', () => {
+    expect(loadFor(176, 6).status).toBe('deficit')
+  })
+
+  it('8 managers is still a balance, 9 is a reserve', () => {
+    expect(loadFor(176, 8).status).toBe('balance')
+    expect(loadFor(176, 9).status).toBe('reserve')
+  })
+
+  it('the contractor (9.2 on shift) has spare capacity on paper', () => {
+    expect(loadFor(176, 9.2).status).toBe('reserve')
+    expect(OUTSOURCE_CAPACITY_HOURS).toBeGreaterThan(48)
+  })
+})
+
+describe('staff plan', () => {
+  it('6 shifts a week: 6.9 on shift, 8 base, 10 with reserve', () => {
+    const p = staffPlan(6)
+    expect(p.neededOnShift).toBeCloseTo(6.86, 2)
+    expect(p.baseHeadcount).toBe(8)
+    expect(p.eveningConcurrent).toBe(8)
+    expect(p.headcountWithReserve).toBe(10)
+    expect(p.spareShiftsPerWeek).toBe(4)
+  })
+
+  it('5/2 schedule: 10 base, 12 with reserve', () => {
+    const p = staffPlan(5)
+    expect(p.baseHeadcount).toBe(10)
+    expect(p.headcountWithReserve).toBe(12)
+  })
+
+  it('launch days need far more people than a sensible permanent team', () => {
+    expect(LAUNCH_NEEDS.avg).toBeCloseTo(16.4, 1)
+    expect(LAUNCH_NEEDS.peak).toBeCloseTo(26.9, 1)
+  })
+})
+
+describe('funnel', () => {
+  it('hot requests convert to full payment ~6x better than warm contacts', () => {
+    const warm = FUNNELS.warm.stages.at(-1)!.per100
+    const hot = FUNNELS.hot.stages.at(-1)!.per100
+    expect(hot / warm).toBeCloseTo(6.1, 1)
+  })
+
+  it('per-day estimates follow the per-100 rates', () => {
+    const aug = MONTHS[2]
+    expect(funnelPerDay(aug.warmPerDay, 7)).toBeCloseTo(12.32, 2)
+  })
+})
