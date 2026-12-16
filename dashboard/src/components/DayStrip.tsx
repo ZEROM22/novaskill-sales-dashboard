@@ -21,7 +21,7 @@ export function DayStrip() {
   // Compact mode keeps the viewBox close to the real pixel width so text stays legible on phones.
   const W = compact ? 360 : 1000
   const PAD = compact ? 14 : 24
-  const AXIS_Y = compact ? 118 : 130
+  const AXIS_Y = compact ? 140 : 130
   const ticks = compact ? [12, 18, 24, 30, 36] : [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36]
   const H = AXIS_Y + 58
   const x = (hour: number) => PAD + ((hour - START_HOUR) / 24) * (W - PAD * 2)
@@ -32,7 +32,7 @@ export function DayStrip() {
   const x1 = x(LEAD_AT)
   const x2 = x(replyAt)
   const winMid = (x(winStart) + x(winEnd)) / 2
-  const arcTop = compact ? 34 : 6
+  const arcTop = compact ? 56 : 6
 
   return (
     <figure className={`daystrip ${compact ? 'daystrip-compact' : ''}`}>
@@ -47,9 +47,16 @@ export function DayStrip() {
         <text x={winMid} y={AXIS_Y - 42} className="ds-window-pct" textAnchor="middle">
           64 %
         </text>
-        <text x={winMid} y={AXIS_Y - 20} className="ds-window-label" textAnchor="middle">
-          контактов
-        </text>
+        {/* On phones the 4-hour window is ~55 px wide, too narrow for a legible label inside it. */}
+        {compact ? (
+          <text x={x(winEnd)} y={AXIS_Y - 86} className="ds-window-label ds-window-label-out" textAnchor="end">
+            контактов
+          </text>
+        ) : (
+          <text x={winMid} y={AXIS_Y - 20} className="ds-window-label" textAnchor="middle">
+            контактов
+          </text>
+        )}
 
         <line x1={PAD} x2={W - PAD} y1={AXIS_Y} y2={AXIS_Y} className="ds-axis" />
         {ticks.map((t) => (
@@ -61,7 +68,7 @@ export function DayStrip() {
           </g>
         ))}
 
-        <text x={compact ? (x1 + x2) / 2 : (x(winEnd) + x2) / 2} y={compact ? 40 : AXIS_Y - 52} textAnchor="middle" className="ds-arc-label">
+        <text x={compact ? (x1 + x2) / 2 + 10 : (x(winEnd) + x2) / 2} y={compact ? AXIS_Y - 80 : AXIS_Y - 52} textAnchor="middle" className="ds-arc-label">
           8 ч 40 мин
         </text>
         <circle cx={x1} cy={AXIS_Y} r={6} className="ds-lead" />

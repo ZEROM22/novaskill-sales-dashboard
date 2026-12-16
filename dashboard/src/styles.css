@@ -1,3 +1,58 @@
+/*
+ * Metric-matched fallbacks: until the web fonts arrive, Arial is scaled to the same text width,
+ * so lines wrap the same way and nothing jumps when the fonts swap in (CLS).
+ * size-adjust = width ratio measured on the page copy; overrides = font metric / size-adjust.
+ */
+@font-face {
+  font-family: 'Unbounded Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 700;
+  size-adjust: 130.5%;
+  ascent-override: 76.6%;
+  descent-override: 19.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Unbounded Fallback';
+  src: local('Arial'), local('ArialMT'), local('Roboto'), local('Roboto-Regular');
+  font-weight: 500;
+  size-adjust: 136.5%;
+  ascent-override: 73.3%;
+  descent-override: 18.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Golos Fallback';
+  src: local('Arial'), local('ArialMT'), local('Roboto'), local('Roboto-Regular');
+  font-weight: 400;
+  size-adjust: 105.9%;
+  ascent-override: 92.6%;
+  descent-override: 20.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Golos Fallback';
+  src: local('Arial'), local('ArialMT'), local('Roboto Medium'), local('Roboto-Medium');
+  font-weight: 500;
+  size-adjust: 106.7%;
+  ascent-override: 91.9%;
+  descent-override: 20.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Golos Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 600 700;
+  size-adjust: 100.1%;
+  ascent-override: 97.9%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
 :root {
   --ink: #16233b;
   --muted: #556070;
@@ -22,8 +77,8 @@
   --reserve: #2f5fa7;
   --reserve-soft: #e6eef9;
 
-  --font-display: 'Unbounded', 'Golos Text', system-ui, sans-serif;
-  --font-body: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Unbounded', 'Unbounded Fallback', 'Golos Text', system-ui, sans-serif;
+  --font-body: 'Golos Text', 'Golos Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --r-control: 6px;
   --r-panel: 10px;
@@ -44,6 +99,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Top bar + period filter bar + breathing room; .decision subtracts the filter bar. */
   scroll-padding-top: 132px;
 }
 
@@ -398,11 +454,12 @@ button {
 }
 
 .daystrip-compact .ds-window-pct {
-  font-size: 17px;
+  font-size: 15px;
 }
 
-.daystrip-compact .ds-window-label {
-  font-size: 10px;
+.daystrip-compact .ds-window-label-out {
+  font-size: 14px;
+  fill: var(--on-navy-muted);
 }
 
 .daystrip-compact .ds-arc-label {
@@ -1015,7 +1072,7 @@ button {
 .marker {
   position: absolute;
   transform: translateX(-50%);
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   white-space: nowrap;
   padding-top: 8px;
   border-left: 0;
@@ -1140,7 +1197,7 @@ button {
   top: calc(100% + 2px);
   left: 50%;
   transform: translateX(-50%);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1256,6 +1313,9 @@ button {
 
 .decision {
   padding-bottom: clamp(48px, 7vw, 80px);
+  /* The decision lies outside the period filter's scope: land just under the top bar, so the
+     filter bar has already scrolled away instead of hanging over the heading. */
+  scroll-margin-top: calc(var(--topbar-h) - 132px);
 }
 
 .decision:focus {
@@ -1514,13 +1574,51 @@ button {
     display: none;
   }
 
+  /* Phone: the three evidence numbers go right under the answer, so the first screen
+     holds both the decision and its proof; the longer explanation follows. */
+  .hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .hero-copy {
+    display: contents;
+  }
+
+  .hero-question { order: 1; }
+  .hero h1 { order: 2; }
+  .hero-schedule { order: 3; }
+  .hero-facts { order: 4; }
+  .hero-lead { order: 5; }
+  .hero-copy > .btn { order: 6; align-self: flex-start; }
+  .daystrip { order: 7; }
+
   .hero-facts {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .fact {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .fact dd,
+  .fact-main dd {
+    flex: none;
+    min-width: 4.6rem;
+    font-size: 1.5rem;
   }
 
   .fact dt {
     max-width: none;
+    line-height: 1.3;
   }
 
   .ladder {
