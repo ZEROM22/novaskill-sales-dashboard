@@ -92,6 +92,12 @@ almost doubled in two months.
 - Legends exist whenever two series share a chart (funnel: fill vs dashed outline).
 - Proportional figures for big standalone numbers; tabular figures only in aligned columns.
 - Every derived number is marked with "≈" or explained next to it.
+- No layout shift on first load (CLS < 0.1): web fonts have metric-matched fallbacks
+  (`Unbounded Fallback`, `Golos Fallback` in `styles.css`, `size-adjust` measured on the page
+  copy) and the hero fonts are preloaded by a plugin in `vite.config.ts`. Re-measure the
+  fallbacks if the fonts, weights or hero copy change.
+- Phone first screen (360x760) shows the answer and the three evidence numbers without scrolling.
+- Text is at least 12 px; SVG labels count at their rendered size, not viewBox units.
 
 Sources: [Dashboard Design Patterns](https://dashboarddesignpatterns.github.io/patterns.html)
 (Bach et al., IEEE VIS 2022), [Chartability](https://chartability.fizz.studio/),
@@ -116,6 +122,7 @@ WCAG 2.2 SC 1.4.11 Non-text Contrast.
 
 - [ ] `npm run test` passes (model formulas).
 - [ ] `npm run build` passes with no TypeScript errors.
+- [ ] Forcing the fallback font families moves nothing above the fold at 360 and 1440 px.
 - [ ] `dist/index.html` contains the decision text (prerender worked) and the production
       preview logs no hydration errors in the console.
 - [ ] All four mandatory interactions change visible content.
