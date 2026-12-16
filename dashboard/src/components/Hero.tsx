@@ -9,6 +9,7 @@ interface Props {
 
 export function Hero({ onShowRecommendation }: Props) {
   const plan = staffPlan(6)
+  const fiveTwo = staffPlan(5)
 
   return (
     <section className="hero" aria-labelledby="hero-title">
@@ -18,6 +19,10 @@ export function Hero({ onShowRecommendation }: Props) {
           <h1 id="hero-title">
             Да. Свой отдел из&nbsp;{plan.headcountWithReserve} менеджеров со&nbsp;сменами под&nbsp;вечерний поток
           </h1>
+          <p className="hero-schedule">
+            {plan.headcountWithReserve}&nbsp;человек при&nbsp;6&nbsp;сменах в&nbsp;неделю, как в&nbsp;условиях задачи; при&nbsp;графике
+            5/2&nbsp;—&nbsp;{fiveTwo.headcountWithReserve}.
+          </p>
           <p className="hero-lead">
             Людей у&nbsp;подрядчика хватает, не&nbsp;хватает скорости: большинство заявок приходит вечером,
             а&nbsp;первый ответ приходит через треть суток. Это решается графиком и&nbsp;правилами работы, которые

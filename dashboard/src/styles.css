@@ -303,6 +303,12 @@ button {
   line-height: 1.12;
 }
 
+.hero-schedule {
+  max-width: 56ch;
+  color: #fff;
+  font-weight: 600;
+}
+
 .hero-lead {
   max-width: 56ch;
   color: var(--on-navy-muted);
