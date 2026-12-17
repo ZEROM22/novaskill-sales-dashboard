@@ -80,6 +80,26 @@
   --font-display: 'Unbounded', 'Unbounded Fallback', 'Golos Text', system-ui, sans-serif;
   --font-body: 'Golos Text', 'Golos Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
+  /* Type scale: 12 steps, rem so it follows the user's browser font size. */
+  --fs-xs: 0.75rem; /* 12 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-md: 0.875rem; /* 14 */
+  --fs-base: 1rem; /* 16 */
+  --fs-lg: 1.125rem; /* 18 */
+  --fs-xl: 1.25rem; /* 20 */
+  --fs-2xl: 1.5rem; /* 24 */
+  --fs-3xl: 1.75rem; /* 28 */
+  --fs-4xl: 2rem; /* 32 */
+  --fs-5xl: 2.5rem; /* 40 */
+  --fs-6xl: 3rem; /* 48 */
+  --fs-7xl: 4rem; /* 64 */
+
+  /* Spacing follows a 4 px grid; cards share one inner padding. */
+  --pad-card: 24px;
+
+  /* Background of every share/progress track on white. */
+  --track: #e9edf2;
+
   --r-control: 6px;
   --r-panel: 10px;
   --r-dialog: 14px;
@@ -108,7 +128,7 @@ body {
   background: var(--page);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--fs-base);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
@@ -125,15 +145,22 @@ h3 {
 }
 
 h2 {
-  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem);
+  font-size: clamp(var(--fs-2xl), 1.1rem + 1.2vw, var(--fs-4xl));
 }
 
 h3 {
-  font-size: 1.05rem;
+  font-size: var(--fs-lg);
 }
 
 p {
   margin: 0;
+}
+
+/* Running text stays within ~75 characters a line even where cards span the full width. */
+p,
+.decision-why li,
+.steps li {
+  max-width: 60ch;
 }
 
 dl,
@@ -170,8 +197,10 @@ button {
 }
 
 .note {
+  /* Long-form text stays within ~75 characters a line (1ch is narrower than an average Cyrillic letter). */
+  max-width: 60ch;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--fs-md);
 }
 
 /* Buttons and toggles */
@@ -181,7 +210,7 @@ button {
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 10px 18px;
+  padding: 8px 16px;
   border: 1px solid transparent;
   border-radius: var(--r-control);
   font-weight: 600;
@@ -209,27 +238,28 @@ button {
 
 .btn-small {
   min-height: 40px;
-  padding: 8px 14px;
-  font-size: 0.9rem;
+  padding: 8px 16px;
+  font-size: var(--fs-md);
 }
 
 .segmented {
   display: inline-flex;
-  padding: 3px;
-  gap: 2px;
+  padding: 4px;
+  gap: 4px;
   background: #e5e9ef;
-  border-radius: calc(var(--r-control) + 3px);
+  /* Outer radius = inner radius + padding, so the corners stay concentric. */
+  border-radius: calc(var(--r-control) + 4px);
 }
 
 .segmented button {
   min-height: 40px;
-  padding: 6px 14px;
+  padding: 8px 16px;
   border: 0;
   border-radius: var(--r-control);
   background: transparent;
   color: var(--muted);
   font-weight: 500;
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 150ms, color 150ms;
@@ -296,7 +326,7 @@ button {
 
 .period-bar-note {
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--fs-md);
 }
 
 .period-scope .section:first-of-type {
@@ -313,12 +343,12 @@ button {
 .brand-name {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: var(--fs-lg);
 }
 
 .brand-sub {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
 }
 
 /* Hero */
@@ -350,11 +380,11 @@ button {
 
 .hero-question {
   color: var(--on-navy-muted);
-  font-size: 1.05rem;
+  font-size: var(--fs-lg);
 }
 
 .hero h1 {
-  font-size: clamp(1.7rem, 1.1rem + 2.6vw, 2.9rem);
+  font-size: clamp(var(--fs-2xl), 1.1rem + 2.6vw, var(--fs-6xl));
   font-weight: 700;
   line-height: 1.12;
 }
@@ -368,7 +398,7 @@ button {
 .hero-lead {
   max-width: 56ch;
   color: var(--on-navy-muted);
-  font-size: 1.05rem;
+  font-size: var(--fs-lg);
 }
 
 .daystrip {
@@ -388,7 +418,7 @@ button {
 .daystrip figcaption {
   margin-top: 8px;
   color: var(--on-navy-muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   max-width: 52ch;
 }
 
@@ -400,7 +430,7 @@ button {
   fill: var(--navy);
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 26px;
+  font-size: 24px;
 }
 
 .ds-window-label {
@@ -473,7 +503,7 @@ button {
   align-self: end;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
 }
 
 .fact {
@@ -485,13 +515,13 @@ button {
 
 .fact dt {
   color: var(--on-navy-muted);
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
   max-width: 28ch;
 }
 
 .fact dd {
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+  font-size: clamp(var(--fs-2xl), 1.2rem + 1.4vw, var(--fs-4xl));
   font-weight: 500;
   line-height: 1.1;
 }
@@ -499,7 +529,7 @@ button {
 .fact-main dd {
   color: var(--amber);
   font-weight: 700;
-  font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
+  font-size: clamp(var(--fs-4xl), 1.6rem + 2.4vw, var(--fs-6xl));
 }
 
 /* Sections */
@@ -514,7 +544,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 64ch;
+  max-width: 60ch;
   margin-bottom: 28px;
 }
 
@@ -561,23 +591,23 @@ button {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
-  gap: 6px;
-  padding: 18px;
+  gap: 8px;
+  padding: 16px;
   background: var(--surface);
 }
 
 .kpi dt {
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--fs-md);
 }
 
 .kpi dd {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
+  gap: 4px 8px;
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: var(--fs-2xl);
   line-height: 1.1;
 }
 
@@ -586,13 +616,13 @@ button {
 }
 
 .kpi-lead dd {
-  font-size: clamp(2.4rem, 1.8rem + 2vw, 3.3rem);
+  font-size: clamp(var(--fs-5xl), 1.8rem + 2vw, var(--fs-6xl));
   font-weight: 700;
 }
 
 .delta {
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: var(--muted);
 }
@@ -601,7 +631,7 @@ button {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
   gap: 16px;
-  padding: 20px;
+  padding: var(--pad-card);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
@@ -609,7 +639,7 @@ button {
 
 .columns-title {
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
   margin-bottom: 4px;
 }
 
@@ -659,10 +689,10 @@ button {
 }
 
 .column-label {
-  padding-top: 6px;
+  padding-top: 8px;
   text-align: center;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .column:hover .column-bar {
@@ -685,7 +715,7 @@ button {
 .flow-charts-note {
   grid-column: 1 / -1;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
 }
 
 .flow-bottom {
@@ -705,7 +735,7 @@ button {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .hbar {
@@ -716,7 +746,7 @@ button {
 }
 
 .hbar-label {
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
 }
 
 .hbar-plot {
@@ -743,7 +773,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 20px;
+  padding: var(--pad-card);
   background: var(--amber-soft);
   border-radius: var(--r-panel);
 }
@@ -751,7 +781,7 @@ button {
 .evening-big {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 2.6rem;
+  font-size: var(--fs-5xl);
   line-height: 1;
   color: var(--amber-ink);
 }
@@ -780,7 +810,7 @@ button {
 .speed-median-value {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2.4rem, 1.6rem + 3vw, 4rem);
+  font-size: clamp(var(--fs-5xl), 1.6rem + 3vw, var(--fs-7xl));
   line-height: 1;
 }
 
@@ -800,7 +830,7 @@ button {
 
 .share-track {
   height: 22px;
-  background: #e5e9ef;
+  background: var(--track);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -817,7 +847,7 @@ button {
 }
 
 .contractor {
-  padding: 22px;
+  padding: var(--pad-card);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
@@ -832,13 +862,13 @@ button {
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  padding: 9px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
 
 .contractor-list dt {
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
 }
 
 .contractor-list dd,
@@ -857,10 +887,10 @@ button {
 
 .callout {
   margin-top: 16px;
-  padding: 14px 16px;
+  padding: 16px;
   background: var(--reserve-soft);
   border-radius: var(--r-control);
-  font-size: 0.95rem;
+  font-size: var(--fs-base);
 }
 
 /* Funnel */
@@ -876,7 +906,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 22px;
+  padding: var(--pad-card);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
@@ -886,9 +916,9 @@ button {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
+  gap: 8px 20px;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .legend li {
@@ -920,7 +950,7 @@ button {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .funnel-bars li {
@@ -935,19 +965,19 @@ button {
 
 .funnel-label {
   grid-area: label;
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
 }
 
 .funnel-value {
   grid-area: value;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: 1.2rem;
+  font-size: var(--fs-xl);
 }
 
 .funnel-value small {
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
@@ -955,7 +985,7 @@ button {
   grid-area: track;
   position: relative;
   height: 26px;
-  background: #eef1f5;
+  background: var(--track);
   border-radius: 3px;
 }
 
@@ -984,7 +1014,7 @@ button {
 .funnel-day {
   grid-area: day;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
 }
 
 .funnel-aside {
@@ -996,7 +1026,7 @@ button {
 .funnel-big {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2.8rem, 2rem + 3vw, 4.4rem);
+  font-size: clamp(var(--fs-6xl), 2rem + 3vw, var(--fs-7xl));
   line-height: 1;
 }
 
@@ -1013,7 +1043,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 28px;
-  padding: 22px;
+  padding: var(--pad-card);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
@@ -1027,7 +1057,7 @@ button {
 
 .slider output {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--fs-2xl);
   margin-left: 4px;
 }
 
@@ -1039,12 +1069,13 @@ button {
 }
 
 .step {
+  padding: 0;
   width: 44px;
   height: 44px;
   border: 1px solid var(--line);
   border-radius: var(--r-control);
   background: var(--surface);
-  font-size: 1.3rem;
+  font-size: var(--fs-xl);
   cursor: pointer;
   transition: border-color 150ms, background-color 150ms;
 }
@@ -1060,12 +1091,12 @@ button {
 
 .slider-track {
   position: relative;
-  padding: 26px 0 34px;
+  padding: 28px 0 36px;
 }
 
 /* Keep the −/+ buttons level with the range input, below the upper flag row. */
 .slider-row .step {
-  margin-top: 26px;
+  margin-top: 28px;
 }
 
 .slider input[type='range'] {
@@ -1080,7 +1111,7 @@ button {
 .flag {
   position: absolute;
   width: 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   line-height: 18px;
 }
 
@@ -1116,12 +1147,12 @@ button {
 }
 
 .flag-now::before {
-  top: 19px;
-  height: 17px;
+  top: 20px;
+  height: 18px;
 }
 
 .flag-need {
-  top: 60px;
+  top: 62px;
   color: var(--balance);
   font-weight: 600;
 }
@@ -1132,14 +1163,14 @@ button {
 }
 
 .flag-need .flag-text {
-  top: 13px;
+  top: 14px;
 }
 
 .sim-result {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 22px;
+  gap: 16px;
+  padding: var(--pad-card);
   border-radius: var(--r-panel);
   border: 2px solid;
   transition: background-color 200ms, border-color 200ms;
@@ -1168,7 +1199,7 @@ button {
   align-items: center;
   gap: 8px;
   align-self: flex-start;
-  padding: 6px 12px 6px 10px;
+  padding: 8px 12px 8px 8px;
   border-radius: 999px;
   background: var(--status);
   color: #fff;
@@ -1200,7 +1231,7 @@ button {
 .sim-load-value {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2.2rem, 1.6rem + 2vw, 3rem);
+  font-size: clamp(var(--fs-4xl), 1.5rem + 2vw, var(--fs-6xl));
   line-height: 1.05;
   color: var(--status);
 }
@@ -1233,30 +1264,30 @@ button {
   top: calc(100% + 2px);
   left: 50%;
   transform: translateX(-50%);
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
   white-space: nowrap;
 }
 
 .sim-meta {
-  margin-top: 14px;
+  margin-top: 16px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
 
 .sim-meta dt {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
 .sim-meta dd {
   font-weight: 600;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
 }
 
 .sim-text {
-  font-size: 0.92rem;
+  font-size: var(--fs-md);
 }
 
 .ladder-wrap {
@@ -1277,7 +1308,7 @@ button {
   display: grid;
   grid-template-columns: 1fr 1fr 1.25fr;
   gap: 0;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   counter-reset: step;
 }
 
@@ -1285,8 +1316,8 @@ button {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 18px 20px;
+  gap: 8px;
+  padding: 20px var(--pad-card);
   background: var(--surface);
   border: 1px solid var(--line);
   counter-increment: step;
@@ -1306,7 +1337,7 @@ button {
 
 .ladder-value {
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: var(--fs-4xl);
   font-weight: 500;
   line-height: 1.1;
 }
@@ -1314,7 +1345,7 @@ button {
 .ladder-value::before {
   content: counter(step) '.';
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
   vertical-align: top;
   margin-right: 8px;
@@ -1326,7 +1357,7 @@ button {
 
 .ladder-calc {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .ladder-final {
@@ -1368,7 +1399,7 @@ button {
 }
 
 .decision h2 {
-  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.3rem);
+  font-size: clamp(var(--fs-2xl), 1.1rem + 1.6vw, var(--fs-5xl));
 }
 
 .decision-grid {
@@ -1379,7 +1410,7 @@ button {
 
 .decision-why,
 .decision-how {
-  padding: 24px;
+  padding: var(--pad-card);
   border-radius: var(--r-panel);
 }
 
@@ -1395,14 +1426,14 @@ button {
 
 .decision-why h3,
 .decision-how h3 {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .decision-why ul {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-left: 1.1em;
+  padding-left: 20px;
 }
 
 .decision-why li::marker {
@@ -1442,7 +1473,7 @@ button {
   color: var(--ink);
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
 }
 
 /* Footer */
@@ -1460,11 +1491,11 @@ button {
   margin: 0 auto;
   padding: 28px var(--gutter) 40px;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .footer-inner p {
-  max-width: 90ch;
+  max-width: 60ch;
 }
 
 /* Dialog */
@@ -1498,12 +1529,12 @@ button {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 28px;
+  padding: 28px var(--pad-card);
 }
 
 .dialog-body h2 {
   padding-right: 32px;
-  font-size: 1.4rem;
+  font-size: var(--fs-2xl);
 }
 
 .dialog-facts {
@@ -1526,7 +1557,7 @@ button {
 
 .dialog-facts dt {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
 }
 
 .dialog-facts dd {
@@ -1536,10 +1567,11 @@ button {
 .dialog-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .dialog-x {
+  padding: 0;
   position: absolute;
   top: 14px;
   right: 14px;
@@ -1627,7 +1659,11 @@ button {
   .hero h1 { order: 2; }
   .hero-schedule { order: 3; }
   .hero-facts { order: 4; }
-  .hero-lead { order: 5; }
+  /* 16 px keeps the lead's line breaks identical under the fallback font at common phone widths. */
+  .hero-lead {
+    order: 5;
+    font-size: var(--fs-base);
+  }
   .hero-copy > .btn { order: 6; align-self: flex-start; }
   .daystrip { order: 7; }
 
@@ -1642,14 +1678,14 @@ button {
     flex-direction: row-reverse;
     justify-content: flex-end;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
   }
 
   .fact dd,
   .fact-main dd {
     flex: none;
     min-width: 4.6rem;
-    font-size: 1.5rem;
+    font-size: var(--fs-2xl);
   }
 
   .fact dt {
@@ -1701,18 +1737,21 @@ button {
 }
 
 @media (max-width: 480px) {
+  :root {
+    --pad-card: 16px;
+  }
+
   .brand-sub {
     display: none;
   }
 
   .topbar-cta {
-    padding: 8px 10px;
-    font-size: 0.85rem;
+    padding: 8px 8px;
+    font-size: var(--fs-sm);
   }
 
   .flow-charts {
     grid-template-columns: 1fr;
-    padding: 16px;
   }
 
   .columns-plot {
@@ -1720,7 +1759,7 @@ button {
   }
 
   .kpi-lead dd {
-    font-size: 2.3rem;
+    font-size: var(--fs-5xl);
   }
 
   .sim-meta {
@@ -1728,15 +1767,15 @@ button {
   }
 
   .dialog-body {
-    padding: 22px 18px;
+    padding: 24px 16px;
   }
 
   .dialog-facts > div {
-    padding: 10px 8px;
+    padding: 8px 8px;
   }
 
   .segmented button {
-    padding: 6px 10px;
+    padding: 8px 8px;
   }
 }
 
