@@ -122,6 +122,15 @@ WCAG 2.2 SC 1.4.11 Non-text Contrast.
 - Type: Unbounded (display and big numbers), Golos Text (body and UI), both self-hosted
   through Fontsource with Cyrillic subsets; tabular figures for numbers.
 - Radius scale: 6 px controls, 10 px panels, 14 px dialog.
+- Type scale: only the `--fs-*` tokens in `styles.css` (12, 13, 14, 16, 18, 20, 24, 28, 32,
+  40, 48, 64 px). Display headings may be fluid with `clamp()`, but both ends must be tokens.
+  Never add a one-off rem value.
+- Spacing sits on a 4 px grid. Every card uses `--pad-card` (24 px, 16 px under 480 px).
+  Share and progress tracks use `--track`.
+- Running text (`p`, list items in the decision block) is capped at `60ch`, about 75
+  Cyrillic characters, so a line never grows past 75 characters when cards span the full width.
+- After changing a heading's size, re-run the fallback-font check: the metric fallback cannot
+  match every width, so pick a size whose line breaks match at 320-430 px.
 - UI copy is Russian (the audience is a Russian-speaking commercial director); code
   comments and documentation are English.
 
@@ -135,4 +144,6 @@ WCAG 2.2 SC 1.4.11 Non-text Contrast.
 - [ ] All four mandatory interactions change visible content.
 - [ ] No number contradicts another block or the docs (8 / 10 / 12, 6.9, 48 h, 64 %).
 - [ ] 360 px width: no horizontal scroll.
+- [ ] On the rendered page at 360 and 1440 px: text sizes all come from the type scale,
+      spacing values are multiples of 4 (borders aside), and no text line exceeds 75 characters.
 - [ ] `ui-anti-patterns` audit passes.
