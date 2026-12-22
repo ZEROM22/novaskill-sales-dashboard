@@ -1,5 +1,5 @@
-import { LAUNCH, OUTSOURCE, STAFFING, type MonthId } from '../data'
-import { hours, num, numTrim, pct } from '../format'
+import { EVENING, LAUNCH, OUTSOURCE, STAFFING, type MonthId } from '../data'
+import { hours, num, numTrim, pct, plural } from '../format'
 import { LAUNCH_NEEDS, loadFor, monthById, staffPlan, type LoadStatus } from '../model'
 import { Segmented } from './Segmented'
 
@@ -66,9 +66,9 @@ function StatusIcon({ status }: { status: LoadStatus }) {
 export function StaffingSection(p: Props) {
   const m = monthById(p.month)
   const days: Record<DayType, { label: string; warm: number; caption: string }> = {
-    normal: { label: `Обычный день: ${m.label.toLowerCase()}`, warm: m.warmPerDay, caption: `${m.warmPerDay} тёплых контактов` },
-    launch: { label: 'Запуск', warm: LAUNCH.avgWarmPerDay, caption: `${LAUNCH.avgWarmPerDay} контактов, среднее` },
-    peak: { label: 'Пик запуска', warm: LAUNCH.peakWarmPerDay, caption: `${LAUNCH.peakWarmPerDay} контактов` },
+    normal: { label: 'Обычный день', warm: m.warmPerDay, caption: m.label },
+    launch: { label: 'Запуск', warm: LAUNCH.avgWarmPerDay, caption: 'День запуска в среднем' },
+    peak: { label: 'Пик запуска', warm: LAUNCH.peakWarmPerDay, caption: 'Пик запуска' },
   }
   const day = days[p.dayType]
   const load = loadFor(day.warm, p.managers)
@@ -86,10 +86,7 @@ export function StaffingSection(p: Props) {
     <section className="section staffing" id="staffing" aria-labelledby="staffing-title">
       <header className="section-head">
         <h2 id="staffing-title">Сколько менеджеров нужно в&nbsp;смене</h2>
-        <p>
-          Двигайте ползунок и&nbsp;выбирайте тип дня. Потребность в&nbsp;часах — оценка: 48&nbsp;ч для&nbsp;августа,
-          для&nbsp;других дней пропорционально числу тёплых контактов.
-        </p>
+        <p>Выберите день и&nbsp;число менеджеров: статус покажет, справится&nbsp;ли смена.</p>
       </header>
 
       <div className="sim">
@@ -99,8 +96,12 @@ export function StaffingSection(p: Props) {
             value={p.dayType}
             onChange={p.onDayTypeChange}
             options={(Object.keys(days) as DayType[]).map((k) => ({ value: k, label: days[k].label }))}
-            className="segmented-wrap"
+            className="segmented-fill"
           />
+
+          <p className="sim-day">
+            {day.caption}: {day.warm}&nbsp;тёплых контактов, это ≈&nbsp;<strong>{hours(load.hours, 0)}</strong> работы
+          </p>
 
           <div className="slider">
             <label htmlFor="managers">
@@ -147,6 +148,11 @@ export function StaffingSection(p: Props) {
               </button>
             </div>
           </div>
+
+          <p className="note sim-note">
+            Часы работы — оценка: {STAFFING.baseHoursPerDay}&nbsp;ч в&nbsp;обычный день августа, для&nbsp;других дней
+            пропорционально числу тёплых контактов.
+          </p>
         </div>
 
         <div className={`sim-result status-${load.status}`} aria-live="polite">
@@ -155,34 +161,32 @@ export function StaffingSection(p: Props) {
             {status.label}
           </p>
           <p className="sim-load">
-            <span className="sim-load-value">{hours(load.loadPerManager)}</span>
+            <span className="sim-load-value">{pct(load.utilisation)}</span>
             <span>
-              работы на&nbsp;одного менеджера из&nbsp;{STAFFING.usefulHoursPerShift}&nbsp;полезных часов смены
+              загрузка смены: ≈&nbsp;{hours(load.hours, 0)} работы при&nbsp;{hours(load.availableHours, 0)} доступных
+              ({p.managers}&nbsp;{plural(p.managers, 'человек', 'человека', 'человек')} ×{' '}
+              {STAFFING.usefulHoursPerShift}&nbsp;ч)
             </span>
           </p>
           <div className="util" aria-hidden="true">
             <span className="util-fill" style={{ width: `${(Math.min(load.utilisation, UTIL_MAX) / UTIL_MAX) * 100}%` }} />
             <span className="util-cap" style={{ left: `${100 / UTIL_MAX}%` }}>
-              <span className="util-cap-label">100&nbsp;% = {STAFFING.usefulHoursPerShift}&nbsp;ч</span>
+              <span className="util-cap-label">100&nbsp;%</span>
             </span>
           </div>
           <dl className="sim-meta">
             <div>
-              <dt>Загрузка</dt>
-              <dd>{pct(load.utilisation)}</dd>
-            </div>
-            <div>
-              <dt>Работы в&nbsp;день</dt>
-              <dd>{hours(load.hours, 0)}</dd>
+              <dt>Работы на&nbsp;человека</dt>
+              <dd>
+                {hours(load.loadPerManager)} из&nbsp;{STAFFING.usefulHoursPerShift}
+              </dd>
             </div>
             <div>
               <dt>Контактов на&nbsp;человека</dt>
               <dd>{num(contactsPerManager, 0)}</dd>
             </div>
           </dl>
-          <p className="sim-text">
-            {status.text} {day.caption}.
-          </p>
+          <p className="sim-text">{status.text}</p>
         </div>
       </div>
 
@@ -202,8 +206,10 @@ export function StaffingSection(p: Props) {
         <ol className="ladder">
           <li>
             <span className="ladder-value">{numTrim(plan.neededOnShift)}</span>
-            <span className="ladder-title">Расчётная потребность в&nbsp;смене</span>
-            <span className="ladder-calc">48&nbsp;ч ÷ 7&nbsp;полезных часов на&nbsp;человека, каждый день</span>
+            <span className="ladder-title">Нужно в&nbsp;смене в&nbsp;среднем за&nbsp;день</span>
+            <span className="ladder-calc">
+              {STAFFING.baseHoursPerDay}&nbsp;ч работы ÷ {STAFFING.usefulHoursPerShift}&nbsp;полезных часов на&nbsp;человека
+            </span>
           </li>
           <li>
             <span className="ladder-value">{plan.baseHeadcount}</span>
@@ -216,8 +222,12 @@ export function StaffingSection(p: Props) {
             <span className="ladder-value">{plan.headcountWithReserve}</span>
             <span className="ladder-title">Штат с&nbsp;резервом на&nbsp;отпуска, болезни и&nbsp;вечерний пик</span>
             <span className="ladder-calc">
-              в&nbsp;окно 18:30–22:30 нужно {plan.eveningConcurrent} человек одновременно каждый день; +{plan.spareShiftsPerWeek}{' '}
-              запасные смены в&nbsp;неделю на&nbsp;замены
+              Вечером с&nbsp;{EVENING.from} до&nbsp;{EVENING.to}: {STAFFING.baseHoursPerDay}&nbsp;ч × {pct(EVENING.share)} ÷{' '}
+              {EVENING.hours}&nbsp;ч ≈&nbsp;{plan.eveningConcurrent}&nbsp;человек одновременно
+            </span>
+            <span className="ladder-calc">
+              {plan.eveningConcurrent} × 7&nbsp;дней ÷ {p.schedule}&nbsp;смен = {numTrim(plan.eveningHeadcountExact)}, округляем
+              до&nbsp;{plan.headcountWithReserve}: остаются {plan.spareShiftsPerWeek}&nbsp;смены в&nbsp;неделю на&nbsp;замены
             </span>
           </li>
         </ol>

@@ -20,7 +20,10 @@ export function SpeedSection() {
         <div className="speed-main">
           <p className="speed-median">
             <span className="speed-median-value">8&nbsp;ч&nbsp;40&nbsp;мин</span>
-            <span>медиана первого касания; цель после перехода — 15&nbsp;минут для&nbsp;горячих заявок</span>
+            <span>
+              столько и&nbsp;дольше ждёт первого ответа половина клиентов (медиана). Цель после перехода&nbsp;—
+              15&nbsp;минут для&nbsp;горячих заявок.
+            </span>
           </p>
           <ul className="share-bars">
             {speedRows.map((r) => (

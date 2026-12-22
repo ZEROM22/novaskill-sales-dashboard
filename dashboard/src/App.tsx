@@ -50,7 +50,7 @@ export default function App() {
       </header>
 
       <main>
-        <Hero onShowRecommendation={() => setDialogOpen(true)} />
+        <Hero />
         <SpeedSection />
 
         {/* The period filter sits above, and sticks over, exactly the blocks it changes. */}

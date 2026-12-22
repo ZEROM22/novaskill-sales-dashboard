@@ -275,8 +275,14 @@ button {
   box-shadow: 0 1px 2px rgba(22, 35, 59, 0.16);
 }
 
-.segmented-wrap {
+/* Fills its card; wraps only when the labels really do not fit. */
+.segmented-fill {
+  display: flex;
   flex-wrap: wrap;
+}
+
+.segmented-fill button {
+  flex: 1 1 auto;
 }
 
 /* Top bar */
@@ -364,10 +370,11 @@ button {
   grid-template-areas:
     'copy facts'
     'strip strip';
-  gap: 40px 64px;
+  gap: 24px 64px;
   max-width: var(--wrap);
   margin: 0 auto;
-  padding: clamp(36px, 6vw, 72px) var(--gutter) 40px;
+  /* Tight enough for the whole day strip to fit the first screen at 1280x800. */
+  padding: clamp(36px, 4vw, 48px) var(--gutter) 40px;
 }
 
 .hero-copy {
@@ -404,7 +411,7 @@ button {
 .daystrip {
   grid-area: strip;
   margin: 0;
-  padding-top: 28px;
+  padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
 
@@ -1042,11 +1049,18 @@ button {
 .sim-controls {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 20px;
   padding: var(--pad-card);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
+}
+
+/* The card stretches to the result's height; the note takes the bottom edge. */
+.sim-note {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 .slider label {
@@ -1272,7 +1286,7 @@ button {
 .sim-meta {
   margin-top: 16px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
 }
 
@@ -1309,7 +1323,6 @@ button {
   grid-template-columns: 1fr 1fr 1.25fr;
   gap: 0;
   margin-bottom: 16px;
-  counter-reset: step;
 }
 
 .ladder li {
@@ -1320,7 +1333,6 @@ button {
   padding: 20px var(--pad-card);
   background: var(--surface);
   border: 1px solid var(--line);
-  counter-increment: step;
 }
 
 .ladder li + li {
@@ -1340,15 +1352,6 @@ button {
   font-size: var(--fs-4xl);
   font-weight: 500;
   line-height: 1.1;
-}
-
-.ladder-value::before {
-  content: counter(step) '.';
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  color: var(--muted);
-  vertical-align: top;
-  margin-right: 8px;
 }
 
 .ladder-title {
@@ -1371,7 +1374,6 @@ button {
   font-weight: 700;
 }
 
-.ladder-final .ladder-value::before,
 .ladder-final .ladder-calc {
   color: var(--on-navy-muted);
 }
@@ -1474,6 +1476,15 @@ button {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-md);
+}
+
+.decision-cost {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 8px 24px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
 }
 
 /* Footer */
@@ -1624,7 +1635,8 @@ button {
   .speed-grid,
   .funnel-grid,
   .sim,
-  .decision-grid {
+  .decision-grid,
+  .decision-cost {
     grid-template-columns: 1fr;
   }
 }
@@ -1664,8 +1676,12 @@ button {
     order: 5;
     font-size: var(--fs-base);
   }
-  .hero-copy > .btn { order: 6; align-self: flex-start; }
-  .daystrip { order: 7; }
+  .daystrip { order: 6; }
+
+  /* Keeps the status next to the slider; the footer states the same assumption. */
+  .sim-note {
+    display: none;
+  }
 
   .hero-facts {
     grid-template-columns: 1fr;
@@ -1762,10 +1778,6 @@ button {
     font-size: var(--fs-5xl);
   }
 
-  .sim-meta {
-    grid-template-columns: 1fr 1fr;
-  }
-
   .dialog-body {
     padding: 24px 16px;
   }
@@ -1776,6 +1788,11 @@ button {
 
   .segmented button {
     padding: 8px 8px;
+  }
+
+  /* Three day types on one row at 360 px. */
+  .segmented-fill button {
+    padding: 8px 4px;
   }
 }
 

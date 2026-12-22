@@ -42,8 +42,8 @@ export function RecommendationDialog({ open, onClose, onGoToDecision }: Props) {
             <dd>{six.headcountWithReserve} человек</dd>
           </div>
           <div>
-            <dt>Первый ответ</dt>
-            <dd>≤ 15 мин</dd>
+            <dt>Цель для&nbsp;горячих заявок</dt>
+            <dd>ответ за&nbsp;15&nbsp;мин</dd>
           </div>
           <div>
             <dt>Пики</dt>

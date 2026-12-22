@@ -37,6 +37,8 @@ describe('load status', () => {
     const r = loadFor(176, 7)
     expect(r.status).toBe('balance')
     expect(r.utilisation).toBeCloseTo(0.98, 2)
+    expect(r.availableHours).toBe(49)
+    expect(r.hours / r.availableHours).toBeCloseTo(r.utilisation, 10)
   })
 
   it('6 managers is a deficit', () => {
@@ -60,6 +62,7 @@ describe('staff plan', () => {
     expect(p.neededOnShift).toBeCloseTo(6.86, 2)
     expect(p.baseHeadcount).toBe(8)
     expect(p.eveningConcurrent).toBe(8)
+    expect(p.eveningHeadcountExact).toBeCloseTo(9.33, 2)
     expect(p.headcountWithReserve).toBe(10)
     expect(p.spareShiftsPerWeek).toBe(4)
   })
@@ -67,6 +70,7 @@ describe('staff plan', () => {
   it('5/2 schedule: 10 base, 12 with reserve', () => {
     const p = staffPlan(5)
     expect(p.baseHeadcount).toBe(10)
+    expect(p.eveningHeadcountExact).toBeCloseTo(11.2, 2)
     expect(p.headcountWithReserve).toBe(12)
   })
 

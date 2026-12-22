@@ -31,6 +31,7 @@ export type LoadStatus = 'deficit' | 'balance' | 'reserve'
 
 export interface LoadResult {
   hours: number
+  availableHours: number
   loadPerManager: number
   utilisation: number
   status: LoadStatus
@@ -45,7 +46,14 @@ export function loadFor(warmPerDay: number, managersOnShift: number): LoadResult
   const utilisation = loadPerManager / STAFFING.usefulHoursPerShift
   const u = r2(utilisation)
   const status: LoadStatus = u > 1 ? 'deficit' : u >= BALANCE_LOWER ? 'balance' : 'reserve'
-  return { hours, loadPerManager, utilisation, status, neededOnShift: managersNeededOnShift(hours) }
+  return {
+    hours,
+    availableHours: managersOnShift * STAFFING.usefulHoursPerShift,
+    loadPerManager,
+    utilisation,
+    status,
+    neededOnShift: managersNeededOnShift(hours),
+  }
 }
 
 export interface StaffPlan {
@@ -54,6 +62,8 @@ export interface StaffPlan {
   weeklyShifts: number
   baseHeadcount: number
   eveningConcurrent: number
+  /** Unrounded, so the UI can show how the headcount with reserve is derived. */
+  eveningHeadcountExact: number
   headcountWithReserve: number
   spareShiftsPerWeek: number
 }
@@ -66,16 +76,15 @@ export function staffPlan(shiftsPerWeek: number, warmPerDay = STAFFING.baseWarmP
   const baseHeadcount = ceil2(weeklyShifts / shiftsPerWeek)
   // Work arriving in the evening window must be handled inside it to keep the reply fast.
   const eveningConcurrent = ceil2((hours * EVENING.share) / EVENING.hours)
-  const headcountWithReserve = Math.max(
-    baseHeadcount,
-    ceil2((eveningConcurrent * STAFFING.workDaysPerWeek) / shiftsPerWeek),
-  )
+  const eveningHeadcountExact = (eveningConcurrent * STAFFING.workDaysPerWeek) / shiftsPerWeek
+  const headcountWithReserve = Math.max(baseHeadcount, ceil2(eveningHeadcountExact))
   return {
     hours,
     neededOnShift,
     weeklyShifts,
     baseHeadcount,
     eveningConcurrent,
+    eveningHeadcountExact,
     headcountWithReserve,
     spareShiftsPerWeek: headcountWithReserve * shiftsPerWeek - eveningConcurrent * STAFFING.workDaysPerWeek,
   }
