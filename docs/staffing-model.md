@@ -39,6 +39,12 @@ also leaves 4 spare shifts a week for absences.
 - Launch days need ≈ 16 (average) to ≈ 27 (peak) people on shift, which is why peaks stay with
   the contractor or temporary operators instead of permanent hires.
 
+## Not calculated
+
+The brief has no money figures, so the page does not compare costs and says so in the decision
+block. A comparison needs the contractor's monthly fee, the full cost of one in-house manager
+(salary, taxes, training) and the average order value.
+
 ## Conclusion used on the page
 
 Switch to an in-house team in stages: 10 managers on a 6-shift week (12 on a strict 5/2), most

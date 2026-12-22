@@ -32,9 +32,14 @@ final recommendation. Interactive elements:
    per-day numbers and the simulator's normal day change.
 2. Funnel switch: warm contacts vs hot requests, with the other funnel shown as an outline.
 3. "Managers on shift" slider with +/- buttons and a day-type switch (normal day, launch, launch
-   peak): recalculates load per manager, utilisation and the Deficit / Balance / Reserve status.
-4. "Show recommendation" button: opens a dialog that leads to the decision block.
+   peak): recalculates the shift's load in per cent, hours and contacts per manager, and the
+   Deficit / Balance / Reserve status.
+4. "Show recommendation" button in the sticky top bar: opens a dialog that leads to the decision
+   block.
 5. Schedule switch (6 shifts / 5/2) for the headcount ladder.
+
+The brief has no money figures, so costs are not compared; the decision block says which three
+numbers are needed for that.
 
 How the headcount is derived: [docs/staffing-model.md](docs/staffing-model.md). Chart and
 layout rules, with the methodology they come from, are in the project skill

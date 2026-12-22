@@ -19,9 +19,10 @@ Read together with `../frontend-design/SKILL.md` (visual direction) and
   1. Period switch June / July / August: a sticky filter bar placed directly above the three
      blocks it changes (flow, funnel, load simulator); the month columns select too.
   2. Funnel switch: warm contacts vs hot requests.
-  3. "Managers on shift" slider: recalculates load per manager and the status
-     Deficit / Balance / Reserve.
-  4. "Show recommendation" button: opens a dialog that links to the decision block.
+  3. "Managers on shift" slider: recalculates the load (per cent first, then hours and
+     contacts per manager) and the status Deficit / Balance / Reserve.
+  4. "Show recommendation" button: opens a dialog that links to the decision block. It lives
+     only in the sticky top bar; a second copy in the hero pushed the day strip off the screen.
 
 ## Source data (fictional, from the brief; never add external data)
 
@@ -91,12 +92,23 @@ almost doubled in two months.
 - Data marks reach 3:1 contrast on white (WCAG 1.4.11) or carry direct value labels.
 - Legends exist whenever two series share a chart (funnel: fill vs dashed outline).
 - Proportional figures for big standalone numbers; tabular figures only in aligned columns.
-- Every derived number is marked with "≈" or explained next to it.
+- Every derived number is marked with "≈" or explained next to it. The headcount ladder shows
+  the full arithmetic, including the evening step (48 h x 64 % / 4 h = 8 people at once).
+- Two different quantities must not share the spotlight with the same digits. With 7 managers
+  the hours per person always equal the people needed (both are hours / 7), so the simulator
+  leads with utilisation in per cent and keeps hours per person secondary.
+- No ordinal numbers in front of values: "1. 6,9" reads as 1.69.
+- Plain words for the client: say "half of the clients wait longer than 8 h 40 min", not
+  "median first touch"; never mention the test assignment outside the footer. Targets are
+  labelled as targets ("goal for hot requests"), not shown as facts.
+- State what is not calculated. The brief has no costs, so the decision block names the three
+  numbers needed to compare them.
 - No layout shift on first load (CLS < 0.1): web fonts have metric-matched fallbacks
   (`Unbounded Fallback`, `Golos Fallback` in `styles.css`, `size-adjust` measured on the page
   copy) and the hero fonts are preloaded by a plugin in `vite.config.ts`. Re-measure the
   fallbacks if the fonts, weights or hero copy change.
-- Phone first screen (360x760) shows the answer and the three evidence numbers without scrolling.
+- Phone first screen (360x760) shows the answer and the three evidence numbers without scrolling;
+  at 1280x800 and 1440x900 the first screen also holds the whole day strip with its labels.
 - Text is at least 12 px; SVG labels count at their rendered size, not viewBox units.
 - No label may overlap another label, tick or line in any state (3 months x 3 day types) at
   360, 768, 1024 and 1440 px. Values that can sit close together (the slider's "need" and
