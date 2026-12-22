@@ -27,13 +27,26 @@ var PROP_SECRET = 'WEBHOOK_SECRET';
 var PROP_URL = 'WEBAPP_URL';
 var PROP_OFFSET = 'POLL_OFFSET';
 
-// The look-around guards reject an address that is only part of a longer token, so
-// "ivan@mail.ru1" or a 100-character local part is not saved as a shorter, different address.
+// An address is saved whole or not at all. The look-behind rejects a match that starts in the middle
+// of a longer token (`just"right@mail.ru`, `a..b@mail.ru`), the look-ahead one that ends there
+// (`ivan@mail.ru1`), so a malformed address is never stored as a shorter, different one.
+// Inside the local part "'" and "&" are allowed only between letters or digits: o'brien, sales&support.
+// \p{Mn}\p{Mc} are combining marks; Hindi and some other scripts cannot be written without them.
 var EMAIL_RE =
-  /(?<![\p{L}\p{N}._%+\-@])[\p{L}\p{N}](?:[\p{L}\p{N}._%+-]{0,62}[\p{L}\p{N}_%+-])?@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,24}(?![\p{L}\p{N}_%+\-@]|\.[\p{L}\p{N}])/gu;
+  /(?<![\p{L}\p{N}\p{Mn}\p{Mc}._%+\-@\\]|[\p{L}\p{N}\p{Mn}\p{Mc}\\]["”'&]+)[\p{L}\p{N}](?:[\p{L}\p{N}\p{Mn}\p{Mc}_%+-]|\.(?![.@])|(?<=[\p{L}\p{N}\p{Mn}\p{Mc}])['&](?=[\p{L}\p{N}]))*@(?:[\p{L}\p{N}](?:[\p{L}\p{N}\p{Mn}\p{Mc}-]{0,61}[\p{L}\p{N}\p{Mn}\p{Mc}])?\.)+\p{L}[\p{L}\p{Mn}\p{Mc}]{1,23}(?![\p{L}\p{N}\p{Mn}\p{Mc}_%+\-@]|\.[\p{L}\p{N}])/gu;
+
+// Zero-width spaces, soft hyphens, direction marks and emoji selectors that come along with copied text.
+var INVISIBLE_RE = /[\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFE0E\uFE0F\uFEFF]/g;
+
+// Limits from RFC 5321.
+var MAX_LOCAL_LENGTH = 64;
+var MAX_EMAIL_LENGTH = 254;
+
+// Telegram sends only the update types listed here.
+var ALLOWED_UPDATES = ['message', 'edited_message'];
 
 // One message can hold ~300 addresses; a cap keeps the sheet and the reply within limits.
-var MAX_EMAILS_PER_MESSAGE = 10;
+var MAX_EMAILS_PER_MESSAGE = 50;
 // Telegram rejects messages longer than 4096 characters.
 var MAX_REPLY_LENGTH = 4000;
 
@@ -139,7 +152,7 @@ function setWebhook_() {
   removePollingTriggers_();
   return telegram_('setWebhook', {
     url: url + '?secret=' + secret,
-    allowed_updates: ['message'],
+    allowed_updates: ALLOWED_UPDATES,
     drop_pending_updates: true,
     max_connections: 1,
   });
@@ -240,7 +253,7 @@ function enablePolling() {
 function pollUpdates() {
   var props = PropertiesService.getScriptProperties();
   var offset = Number(props.getProperty(PROP_OFFSET) || 0);
-  var res = telegram_('getUpdates', { offset: offset, timeout: 0, allowed_updates: ['message'] });
+  var res = telegram_('getUpdates', { offset: offset, timeout: 0, allowed_updates: ALLOWED_UPDATES });
   if (!res.ok) {
     console.error('getUpdates failed: ' + res.description);
     return;
@@ -283,23 +296,27 @@ function handleUpdate_(update) {
   var skipped = emails.length - MAX_EMAILS_PER_MESSAGE;
   var result = saveEmails_(emails.slice(0, MAX_EMAILS_PER_MESSAGE), msg.from || {});
   var parts = [];
-  if (result.added.length) parts.push('Сохранено в таблицу: ' + result.added.join(', '));
-  if (result.existing.length) parts.push('Уже есть в таблице: ' + result.existing.join(', '));
+  // Goes first: reply_ cuts a long text at the end.
   if (skipped > 0) {
     parts.push(
       'За одно сообщение сохраняю не больше ' + MAX_EMAILS_PER_MESSAGE + ' адресов, остальные ' + skipped +
         ' пропущены. Пришлите их отдельным сообщением.',
     );
   }
+  if (result.added.length) parts.push('Сохранено в таблицу: ' + result.added.join(', '));
+  if (result.existing.length) parts.push('Уже есть в таблице: ' + result.existing.join(', '));
   reply_(msg.chat.id, parts.join('\n'));
 }
 
 function extractEmails(text) {
-  var found = String(text || '').match(EMAIL_RE) || [];
+  // Phone keyboards type a curly apostrophe; NFC makes "o" + combining umlaut equal to "ö".
+  var clean = String(text || '').normalize('NFC').replace(INVISIBLE_RE, '').replace(/’/g, "'");
+  var found = clean.match(EMAIL_RE) || [];
   var seen = {};
   var out = [];
   for (var i = 0; i < found.length; i++) {
     var email = found[i].toLowerCase();
+    if (email.length > MAX_EMAIL_LENGTH || email.indexOf('@') > MAX_LOCAL_LENGTH) continue;
     if (!seen[email]) {
       seen[email] = true;
       out.push(email);

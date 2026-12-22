@@ -198,13 +198,13 @@ test('a Telegram name that looks like a formula is stored as text', () => {
   assert.equal(row[4], `'=IMAGE("https://example.com/x.png")`)
 })
 
-test('at most 10 addresses are saved per message and the reply says so', () => {
+test('at most 50 addresses are saved per message and the reply says so', () => {
   const env = makeEnv()
   const text = Array.from({ length: 300 }, (_, i) => `user${i}@example.com`).join(' ')
   post(env, message(1, text))
-  assert.equal(env.sheets.find((s) => s.name === 'Задача 2').cells.length, 11)
+  assert.equal(env.sheets.find((s) => s.name === 'Задача 2').cells.length, 51)
   const reply = env.sent.at(-1).body.text
-  assert.match(reply, /остальные 290 пропущены/)
+  assert.match(reply, /остальные 250 пропущены/)
   assert.ok(reply.length <= 4096)
 })
 
@@ -212,4 +212,70 @@ test('an edited message is processed like a new one', () => {
   const env = makeEnv()
   post(env, { update_id: 5, edited_message: message(5, 'fixed@example.com').message })
   assert.equal(env.sheets.find((s) => s.name === 'Задача 2').cells[1][1], 'fixed@example.com')
+})
+
+test('the skip notice survives when long addresses overflow the reply', () => {
+  const env = makeEnv()
+  const text = Array.from({ length: 60 }, (_, i) => `${'a'.repeat(60)}${i}@${'b'.repeat(60)}.com`).join(' ')
+  post(env, message(1, text))
+  const reply = env.sent.at(-1).body.text
+  assert.match(reply, /остальные 10 пропущены/)
+  assert.ok(reply.length <= 4096)
+})
+
+test('the bot subscribes to edited messages in both modes', () => {
+  const env = makeEnv()
+  env.props.WEBAPP_URL = 'https://script.google.com/macros/s/x/exec'
+  env.ctx.setWebhook_()
+  env.ctx.pollUpdates()
+  for (const method of ['setWebhook', 'getUpdates']) {
+    const call = env.sent.find((c) => c.method === method)
+    assert.deepEqual([...call.body.allowed_updates], ['message', 'edited_message'], method)
+  }
+})
+
+test('an apostrophe or ampersand inside the local part is kept', () => {
+  const { ctx } = makeEnv()
+  const cases = {
+    "o'brien@example.com": ["o'brien@example.com"],
+    'o’brien@example.com': ["o'brien@example.com"],
+    'sales&support@example.com': ['sales&support@example.com'],
+    // Quotes around an address are punctuation, not part of it.
+    "'ivan@mail.ru', \"petr@mail.ru\", «olga@mail.ru», “anna@mail.ru”": [
+      'ivan@mail.ru',
+      'petr@mail.ru',
+      'olga@mail.ru',
+      'anna@mail.ru',
+    ],
+    'https://example.com/?a=1&email=ivan@mail.ru&b=2': ['ivan@mail.ru'],
+  }
+  for (const [text, expected] of Object.entries(cases)) assert.deepEqual([...ctx.extractEmails(text)], expected, text)
+})
+
+test('malformed addresses are rejected as a whole, never trimmed to a valid tail', () => {
+  const { ctx } = makeEnv()
+  const cases = [
+    'just”not”right@example.com',
+    'this\\ is\\"really\\"not\\\\allowed@example.com',
+    'em\\u200bail@example.com',
+    'sales&&support@example.com',
+    "admin'--@example.com",
+    'email..email@example.com',
+    'Abc..123@example.com',
+    '.email@example.com',
+    'email.@example.com',
+    'email@example..com',
+    'a'.repeat(65) + '@example.com',
+    'a'.repeat(64) + '@' + ('b'.repeat(63) + '.').repeat(3) + 'com',
+  ]
+  for (const text of cases) assert.deepEqual([...ctx.extractEmails(text)], [], text)
+})
+
+test('invisible characters and combining marks do not split an address', () => {
+  const { ctx } = makeEnv()
+  assert.deepEqual([...ctx.extractEmails('em\u200bail@exam\u00adple.com')], ['email@example.com'])
+  assert.deepEqual([...ctx.extractEmails('✉\ufe0fivan@mail.ru')], ['ivan@mail.ru'])
+  assert.deepEqual([...ctx.extractEmails('अजय@डाटा.भारत')], ['अजय@डाटा.भारत'])
+  // "ö" typed as one character and as "o" + combining mark is the same address.
+  assert.deepEqual([...ctx.extractEmails('d\u00f6rte@example.com do\u0308rte@example.com')], ['d\u00f6rte@example.com'])
 })
