@@ -28,6 +28,10 @@ The reserve comes from the data rather than a flat percentage: 64 % of a 48-hour
 evening to answer quickly. Covering that every day takes 10 people on a 6-shift week, which
 also leaves 4 spare shifts a week for absences.
 
+`weekRoster()` lays this out as an example week: rows are days, columns are managers, days off
+run through the team in turn (consecutive pairs on 5/2). Every day keeps 8 people in the evening;
+the 4 spare shifts and the days off fill the rest. The tests check this for both schedules.
+
 ## Load simulator
 
 - Hours for a day type scale linearly with warm contacts: `48 × contacts / 176`

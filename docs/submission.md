@@ -43,5 +43,5 @@ bot link into the questionnaire form from the assignment.
 ## Not done / next steps
 
 - Real hourly distribution of contacts (only the 64 % evening share is given), so the 24-hour
-  chart shows the window, not an hourly curve.
+  facade lights the evening block fully, spreads the other 36 windows evenly and says so.
 - Linking response time to conversion would need data the brief does not contain.

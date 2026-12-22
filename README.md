@@ -23,14 +23,15 @@ peaks.
 15 minutes, while 64 % of contacts arrive between 18:30 and 22:30 and hot requests convert to
 full payment 6 times better than warm contacts.
 
-The page has six blocks: decision with a 24-hour "evening window" chart, response speed and
-contractor capacity, flow dynamics, funnel, staffing simulator with headcount ladder, and the
-final recommendation. Interactive elements:
+The page has six blocks: decision with a 24-hour office facade, response speed and contractor
+capacity, flow dynamics, funnel, staffing simulator with headcount ladder and an example week, and
+the final recommendation. In the facade, the speed block and the funnel one lit window is one
+client out of 100. Interactive elements:
 
 1. Period switch (June / July / August) in a sticky filter bar right above the three blocks it
    changes; the month columns are clickable too. KPIs, the highlighted columns, the funnel's
    per-day numbers and the simulator's normal day change.
-2. Funnel switch: warm contacts vs hot requests, with the other funnel shown as an outline.
+2. Funnel switch: warm contacts vs hot requests, with the other funnel shown as a thin bar.
 3. "Managers on shift" slider with +/- buttons and a day-type switch (normal day, launch, launch
    peak): recalculates the shift's load in per cent, hours and contacts per manager, and the
    Deficit / Balance / Reserve status.

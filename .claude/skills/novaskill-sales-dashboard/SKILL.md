@@ -90,7 +90,8 @@ almost doubled in two months.
 - Two series with different magnitudes get two charts with their own zero-based scales and a
   visible note saying so; never a dual axis.
 - Data marks reach 3:1 contrast on white (WCAG 1.4.11) or carry direct value labels.
-- Legends exist whenever two series share a chart (funnel: fill vs dashed outline).
+- Legends exist whenever two series share a chart. Funnel: a thick bar for the selected series, a
+  thin one below it for the other; navy is always warm contacts, amber always hot requests.
 - Proportional figures for big standalone numbers; tabular figures only in aligned columns.
 - Every derived number is marked with "≈" or explained next to it. The headcount ladder shows
   the full arithmetic, including the evening step (48 h x 64 % / 4 h = 8 people at once).
@@ -116,7 +117,8 @@ almost doubled in two months.
   near the ends; a separate legend breaks the spatial link and confuses the reader.
 - A duration on a time axis is a span (bracket from start to end), not a curve. Connectors
   leave a shape at a defined edge, never from under it.
-- Range-slider ticks use the thumb inset: `calc(thumb/2 + (100% - thumb) * fraction)`.
+- Range-slider ticks use the thumb inset: `calc(thumb/2 + (100% - thumb) * fraction)`;
+  `THUMB_PX` in `StaffingSection.tsx` must match the thumb size in `styles.css`.
 
 Sources: [Dashboard Design Patterns](https://dashboarddesignpatterns.github.io/patterns.html)
 (Bach et al., IEEE VIS 2022), [Chartability](https://chartability.fizz.studio/),
@@ -125,12 +127,21 @@ WCAG 2.2 SC 1.4.11 Non-text Contrast.
 
 ## Design system
 
-- Concept: "the evening shift". The memorable element is the 24-hour strip in the hero that
-  shows the 18:30-22:30 window holding 64 % of contacts against an 8 h 40 min median reply.
+- Concept: "the evening shift", an office facade at night. One lit window is one client out of
+  100. The motif carries data in four places and nowhere as decoration:
+  - hero (`DayStrip.tsx`): 48 half-hour columns x 8 rows; the 18:30-22:30 block is fully lit (64),
+    the other 36 are spread evenly and the caption says their exact time is unknown;
+  - speed (`WindowGrid`, 20 x 5): 6 answered in 15 minutes, 28 more in 3 working hours, 66 later;
+  - funnel (`WindowGrid`, 10 x 10): full payments per 100, follows the funnel switch;
+  - headcount (`WeekRoster.tsx`): an example week from `weekRoster()`, 56 evening shifts, 4 spare,
+    the rest days off; follows the schedule switch.
+- The page opens and closes in navy: hero and decision are full-bleed, evidence sits on light.
+- Motion: one unprompted animation, the facade brightening along the time axis once per load. It
+  starts dimmed, never dark, so a screenshot taken on load still shows the evening block.
 - Colours: ink `#16233B`, muted `#556070`, page `#F2F4F7`, surface `#FFFFFF`,
   line `#DCE1E8`, evening navy `#1D2F4F` (primary), lamp amber `#E8A317`
   (UI fills only; amber text uses `#8A5300`; amber data marks use `#BF8400`),
-  de-emphasised bars `#AEB9CA`, deficit `#B3261E`, balance `#0F7A5C`, reserve `#2F5FA7`.
+  de-emphasised bars `#AEB9CA`, facade windows on navy: unlit `#2A3D62`, half-lit `#8FA3C7`, deficit `#B3261E`, balance `#0F7A5C`, reserve `#2F5FA7`.
 - Type: Unbounded (display and big numbers), Golos Text (body and UI), both self-hosted
   through Fontsource with Cyrillic subsets; tabular figures for numbers.
 - Radius scale: 6 px controls, 10 px panels, 14 px dialog.
