@@ -39,10 +39,16 @@ export default function App() {
       </a>
       <header className="topbar">
         <div className="topbar-inner">
-          <p className="brand">
-            <span className="brand-name">NovaSkill</span>
-            <span className="brand-sub">отдел продаж, июнь–август 2026</span>
-          </p>
+          <div className="brand">
+            <svg className="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
+              <path d="M0 0h7v7H0zM19 0h7v7h-7zM0 9.5h7v7H0zM0 19h7v7H0zM9.5 19h7v7h-7z" className="mark-dark" />
+              <path d="M9.5 0h7v7h-7zM9.5 9.5h7v7h-7zM19 9.5h7v7h-7zM19 19h7v7h-7z" className="mark-lit" />
+            </svg>
+            <p className="brand-text">
+              <span className="brand-name">NovaSkill</span>
+              <span className="brand-sub">отдел продаж, июнь–август 2026</span>
+            </p>
+          </div>
           <button type="button" className="btn btn-primary btn-small topbar-cta" onClick={() => setDialogOpen(true)}>
             Показать рекомендацию
           </button>

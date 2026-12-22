@@ -2,6 +2,7 @@ import { FUNNELS, type FunnelId, type MonthId } from '../data'
 import { numTrim } from '../format'
 import { funnelPerDay, monthById } from '../model'
 import { Segmented } from './Segmented'
+import { WindowGrid } from './WindowGrid'
 
 interface Props {
   funnel: FunnelId
@@ -42,11 +43,11 @@ export function FunnelSection({ funnel, onFunnelChange, month }: Props) {
         <div className="funnel-panel">
           <ul className="legend" aria-label="Обозначения">
             <li>
-              <span className={`key key-fill key-${funnel}`} aria-hidden="true" />
+              <span className={`key key-${funnel}`} aria-hidden="true" />
               {f.label}
             </li>
             <li>
-              <span className="key key-ghost" aria-hidden="true" />
+              <span className={`key key-thin key-${other === FUNNELS.warm ? 'warm' : 'hot'}`} aria-hidden="true" />
               {other.label}, для&nbsp;сравнения
             </li>
           </ul>
@@ -55,9 +56,9 @@ export function FunnelSection({ funnel, onFunnelChange, month }: Props) {
               <li key={s.label}>
                 <span className="funnel-label">{s.label}</span>
                 <span className="funnel-track">
-                  <span className="funnel-ghost" style={{ width: `${otherStages[i].per100}%` }} aria-hidden="true" />
                   <span className="funnel-fill" style={{ width: `${s.per100}%` }} />
                 </span>
+                <span className="funnel-other" style={{ width: `${otherStages[i].per100}%` }} aria-hidden="true" />
                 <span className="funnel-value">
                   {s.per100}
                   <small> из 100</small>
@@ -77,6 +78,7 @@ export function FunnelSection({ funnel, onFunnelChange, month }: Props) {
               ? 'тёплых контактов доходят до полной оплаты за 14 дней.'
               : 'горячих заявок доходят до полной оплаты за 14 дней.'}
           </p>
+          <WindowGrid cols={10} rows={10} groups={[{ count: paid, className: `win-${funnel}` }]} />
           <p className="note">
             Расчёт «в&nbsp;день» — для потока за&nbsp;{m.label.toLowerCase()}: {perDay}{' '}
             {funnel === 'warm' ? 'тёплых контактов' : 'горячих заявок'} в&nbsp;день. Меняется переключателем периода.

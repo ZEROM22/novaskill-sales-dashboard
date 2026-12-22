@@ -1,6 +1,7 @@
 import { EVENING, LAUNCH, MONTHS, type MonthId } from '../data'
 import { num, numTrim, pct, signedPct } from '../format'
 import { growth, monthById, monthlyWarm, warmPerHot } from '../model'
+import { WindowGrid } from './WindowGrid'
 
 interface Props {
   month: MonthId
@@ -136,6 +137,19 @@ export function FlowSection({ month, onMonthChange }: Props) {
             контактов приходят с&nbsp;{EVENING.from} до&nbsp;{EVENING.to}: за&nbsp;4&nbsp;часа из&nbsp;24. Отдел работает
             7&nbsp;дней в&nbsp;неделю, значит вечерние смены нужны каждый день.
           </p>
+          <div className="evening-day" aria-hidden="true">
+            <WindowGrid
+              cols={48}
+              rows={1}
+              stretch
+              groups={[
+                { count: EVENING.startHour * 2, className: 'win-dark' },
+                { count: EVENING.hours * 2, className: 'win-lit' },
+              ]}
+            />
+            <span>00:00</span>
+            <span>24:00</span>
+          </div>
         </div>
       </div>
     </section>

@@ -1,6 +1,6 @@
 import { OUTSOURCE, SPEED } from '../data'
 import { pct, numTrim } from '../format'
-import { staffPlan } from '../model'
+import { HOT_TO_WARM_PAID, staffPlan } from '../model'
 import { DayStrip } from './DayStrip'
 
 export function Hero() {
@@ -39,7 +39,7 @@ export function Hero() {
           </div>
           <div className="fact">
             <dt>чаще оплачивают горячие заявки, чем тёплые контакты</dt>
-            <dd>в&nbsp;6&nbsp;раз</dd>
+            <dd>в&nbsp;{numTrim(HOT_TO_WARM_PAID, 0)}&nbsp;раз</dd>
           </div>
         </dl>
       </div>

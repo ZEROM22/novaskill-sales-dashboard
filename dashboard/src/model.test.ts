@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { FUNNELS, MONTHS } from './data'
 import {
+  HOT_TO_WARM_PAID,
   LAUNCH_NEEDS,
   OUTSOURCE_CAPACITY_HOURS,
+  REPLY_SPLIT,
   funnelPerDay,
   growth,
   hoursNeeded,
@@ -10,7 +12,29 @@ import {
   monthById,
   staffPlan,
   warmPerHot,
+  weekRoster,
 } from './model'
+
+describe('figures drawn as windows', () => {
+  it('splits 100 clients by reply time without overlap', () => {
+    expect(REPLY_SPLIT).toEqual({ in15Min: 6, in3Hours: 28, later: 66 })
+    expect(Math.round(HOT_TO_WARM_PAID)).toBe(6)
+  })
+
+  it.each([6, 5])('week roster on %i shifts keeps 8 people every evening and 4 spare shifts', (shifts) => {
+    const roster = weekRoster(shifts)
+    const plan = staffPlan(shifts)
+    expect(roster).toHaveLength(7)
+    for (const day of roster) {
+      expect(day).toHaveLength(plan.headcountWithReserve)
+      expect(day.filter((c) => c === 'shift')).toHaveLength(8)
+    }
+    expect(roster.flat().filter((c) => c === 'spare')).toHaveLength(plan.spareShiftsPerWeek)
+    for (let i = 0; i < plan.headcountWithReserve; i++) {
+      expect(roster.filter((day) => day[i] !== 'off')).toHaveLength(shifts)
+    }
+  })
+})
 
 describe('flow', () => {
   it('August has ~9.8 warm contacts per hot request, as stated in the brief', () => {

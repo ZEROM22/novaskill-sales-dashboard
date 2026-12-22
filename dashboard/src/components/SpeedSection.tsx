@@ -1,14 +1,11 @@
 import { OUTSOURCE, SPEED, STAFFING } from '../data'
-import { numTrim, pct } from '../format'
-import { OUTSOURCE_CAPACITY_HOURS } from '../model'
-
-const speedRows = [
-  { label: 'Ответ за 15 минут', share: SPEED.answeredIn15Min },
-  { label: 'Ответ за 3 рабочих часа', share: SPEED.answeredIn3WorkHours },
-]
+import { hours, numTrim, pct } from '../format'
+import { OUTSOURCE_CAPACITY_HOURS, REPLY_SPLIT } from '../model'
+import { WindowGrid } from './WindowGrid'
 
 export function SpeedSection() {
   const phoneHours = OUTSOURCE.phoneMinutesPerDay / 60
+  const needShare = STAFFING.baseHoursPerDay / OUTSOURCE_CAPACITY_HOURS
 
   return (
     <section className="section speed" id="speed" aria-labelledby="speed-title">
@@ -25,18 +22,36 @@ export function SpeedSection() {
               15&nbsp;минут для&nbsp;горячих заявок.
             </span>
           </p>
-          <ul className="share-bars">
-            {speedRows.map((r) => (
-              <li key={r.label}>
-                <span className="share-label">{r.label}</span>
-                <span className="share-track" aria-hidden="true">
-                  <span className="share-fill" style={{ width: `${r.share * 100}%` }} />
-                </span>
-                <span className="share-value">{pct(r.share)}</span>
+
+          <div className="reply">
+            <p className="reply-title">Когда отвечают 100&nbsp;клиентам</p>
+            <WindowGrid
+              cols={20}
+              rows={5}
+              groups={[
+                { count: REPLY_SPLIT.in15Min, className: 'win-lit' },
+                { count: REPLY_SPLIT.in3Hours, className: 'win-dim' },
+              ]}
+            />
+            <ul className="reply-key">
+              <li className="reply-lit">
+                <b>{REPLY_SPLIT.in15Min}</b>
+                <span>за&nbsp;15&nbsp;минут</span>
               </li>
-            ))}
-          </ul>
-          <p className="note">
+              <li className="reply-dim">
+                <b>{REPLY_SPLIT.in3Hours}</b>
+                <span>
+                  за&nbsp;3&nbsp;рабочих часа, вместе с&nbsp;первыми&nbsp;— {pct(SPEED.answeredIn3WorkHours)}
+                </span>
+              </li>
+              <li className="reply-dark">
+                <b>{REPLY_SPLIT.later}</b>
+                <span>ещё&nbsp;позже</span>
+              </li>
+            </ul>
+          </div>
+
+          <p className="speed-note">
             На&nbsp;{pct(SPEED.autoOnlyFirstReply)} входящих сообщений сначала отвечает только автоматика; человек
             подключается позже или не&nbsp;подключается вовсе.
           </p>
@@ -67,15 +82,31 @@ export function SpeedSection() {
             </div>
             <div>
               <dt>зафиксированной активности на&nbsp;человека</dt>
-              <dd>{numTrim(OUTSOURCE.activityHoursPerDay)}&nbsp;ч</dd>
+              <dd>{hours(OUTSOURCE.activityHoursPerDay)}</dd>
             </div>
           </dl>
-          <p className="callout">
-            {numTrim(OUTSOURCE.avgOnShift)} человека × {numTrim(OUTSOURCE.activityHoursPerDay)}&nbsp;ч ≈{' '}
-            <strong>{numTrim(OUTSOURCE_CAPACITY_HOURS, 0)}&nbsp;ч</strong> активности в&nbsp;день при&nbsp;потребности{' '}
-            <strong>{STAFFING.baseHoursPerDay}&nbsp;ч</strong>. Часов достаточно, но&nbsp;они не&nbsp;совпадают с&nbsp;вечерним
-            потоком и&nbsp;не&nbsp;дают быстрого ответа.
-          </p>
+
+          <div className="capacity">
+            <p className="capacity-title">Часов у&nbsp;подрядчика больше, чем нужно</p>
+            <ul>
+              <li>
+                <span className="capacity-bar" style={{ width: '100%' }} aria-hidden="true" />
+                <b>≈&nbsp;{hours(OUTSOURCE_CAPACITY_HOURS, 0)}</b> есть: {numTrim(OUTSOURCE.avgOnShift)}&nbsp;человека ×{' '}
+                {hours(OUTSOURCE.activityHoursPerDay)}
+              </li>
+              <li>
+                <span
+                  className="capacity-bar capacity-need"
+                  style={{ width: `${needShare * 100}%` }}
+                  aria-hidden="true"
+                />
+                <b>{hours(STAFFING.baseHoursPerDay)}</b> нужно на&nbsp;текущий поток
+              </li>
+            </ul>
+            <p className="note">
+              Но&nbsp;эти часы не&nbsp;совпадают с&nbsp;вечерним потоком и&nbsp;не&nbsp;дают быстрого ответа.
+            </p>
+          </div>
         </div>
       </div>
     </section>

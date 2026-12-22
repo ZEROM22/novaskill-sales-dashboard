@@ -1,100 +1,117 @@
-import { useSyncExternalStore } from 'react'
+import type { CSSProperties } from 'react'
 import { EVENING, SPEED } from '../data'
+import { pct } from '../format'
 
-// The strip covers 12:00 today to 12:00 tomorrow so the evening window and the late reply fit.
+// The facade covers 12:00 today to 12:00 tomorrow so the evening and the late reply both fit.
+// A column is half an hour, a lit window is one client out of 100.
 const START_HOUR = 12
 const LEAD_AT = 20.5
+const COLS = 48
+const ROWS = 8
+// Fixed rows for the scattered windows: no visible pattern and the same markup on every render.
+const SCATTER = [2, 6, 3, 0, 5, 7, 1, 4, 6, 2, 5, 0, 3, 7, 4, 1, 5, 2, 7, 0, 4, 6, 1, 3]
 
-const COMPACT_QUERY = '(max-width: 640px)'
-const subscribe = (cb: () => void) => {
-  const mq = window.matchMedia(COMPACT_QUERY)
-  mq.addEventListener('change', cb)
-  return () => mq.removeEventListener('change', cb)
-}
-const isCompact = () => window.matchMedia(COMPACT_QUERY).matches
+const at = (hour: number) => ((hour - START_HOUR) / 24) * 100
+const pos = (hour: number): CSSProperties => ({ left: `${at(hour)}%` })
+const col = (hour: number) => (hour - START_HOUR) * 2
 
+const winStart = EVENING.startHour
+const winEnd = winStart + EVENING.hours
+const replyAt = LEAD_AT + SPEED.medianFirstTouchMinutes / 60
+
+const evening = Math.round(EVENING.share * 100)
+const before = Math.round(((100 - evening) * (winStart - START_HOUR)) / (24 - EVENING.hours))
+const after = 100 - evening - before
+
+/** Lit rows for every column. The evening block is full; the brief gives no exact time for the
+ *  other contacts, so they are spread evenly and the caption says so. */
+const litRows: number[][] = (() => {
+  const out: number[][] = Array.from({ length: COLS }, () => [])
+  const first = col(winStart)
+  const last = col(winEnd)
+  for (let i = 0; i < evening; i++) out[first + (i % (last - first))].push(Math.floor(i / (last - first)))
+  const scatter = (count: number, from: number, to: number) => {
+    for (let i = 0; i < count; i++) {
+      out[from + Math.floor(((i + 0.5) * (to - from)) / count)].push(SCATTER[i % SCATTER.length])
+    }
+  }
+  scatter(before, 0, first)
+  scatter(after, last, COLS)
+  return out
+})()
+
+const windowPath = (c: number, rows: number[]) => rows.map((r) => `M${c + 0.13} ${r + 0.14}h.74v.72h-.74z`).join('')
+const allRows = Array.from({ length: ROWS }, (_, r) => r)
+const darkPath = litRows
+  .map((lit, c) => windowPath(c, allRows.filter((r) => !lit.includes(r))))
+  .join('')
+
+const TICKS = [
+  { h: 12, cls: 'tick-first' },
+  { h: 14, cls: 'tick-minor' },
+  { h: 16, cls: 'tick-minor' },
+  { h: 24, cls: 'tick-minor' },
+  { h: 26, cls: 'tick-minor' },
+  { h: 28, cls: 'tick-minor' },
+  { h: 30, cls: '' },
+  { h: 32, cls: 'tick-minor' },
+  { h: 34, cls: 'tick-minor' },
+  { h: 36, cls: 'tick-last' },
+]
 const tickLabel = (h: number) => `${String(h % 24).padStart(2, '0')}:00`
 
 export function DayStrip() {
-  const compact = useSyncExternalStore(subscribe, isCompact, () => false)
-
-  // Compact mode keeps the viewBox close to the real pixel width so text stays legible on phones.
-  const W = compact ? 360 : 1000
-  const PAD = compact ? 14 : 24
-  const AXIS_Y = compact ? 124 : 130
-  const ticks = compact ? [12, 18, 24, 30, 36] : [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36]
-  const H = AXIS_Y + 58
-  const x = (hour: number) => PAD + ((hour - START_HOUR) / 24) * (W - PAD * 2)
-
-  const winStart = EVENING.startHour
-  const winEnd = winStart + EVENING.hours
-  const replyAt = LEAD_AT + SPEED.medianFirstTouchMinutes / 60
-  const x1 = x(LEAD_AT)
-  const x2 = x(replyAt)
-  const winLeft = x(winStart)
-  const winTop = AXIS_Y - 78
-  const winMid = (winLeft + x(winEnd)) / 2
-  // The wait is a duration on a time axis, so it is drawn as a span (bracket) from the lead
-  // to the reply rather than a curve. The left leg starts at the window's top edge.
-  const spanY = winTop - 18
-  const replyR = 6
-
   return (
-    <figure className={`daystrip ${compact ? 'daystrip-compact' : ''}`}>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
+    <figure className="daystrip">
+      <div
         role="img"
-        aria-label="Сутки с 12:00 до 12:00. Окно 18:30–22:30 содержит 64 % контактов. Половина клиентов ждёт первого ответа дольше 8 ч 40 мин: для заявки в 20:30 это около 05:10."
+        aria-label={`Сутки с 12:00 до 12:00. ${evening} из 100 клиентов приходят с ${EVENING.from} до ${EVENING.to}. Половина клиентов ждёт первого ответа дольше 8 ч 40 мин: для заявки в 20:30 это около 05:10.`}
       >
-        <rect x={winLeft} y={winTop} width={x(winEnd) - winLeft} height={78} className="ds-window" rx={4} />
-        {compact ? (
-          // On phones the 4-hour window is ~55 px wide: its label sits to the left, in the empty afternoon.
-          <>
-            <text x={winLeft - 8} y={AXIS_Y - 44} className="ds-window-pct" textAnchor="end">
-              64 %
-            </text>
-            <text x={winLeft - 8} y={AXIS_Y - 24} className="ds-window-label" textAnchor="end">
-              контактов
-            </text>
-          </>
-        ) : (
-          <>
-            <text x={winMid} y={AXIS_Y - 42} className="ds-window-pct" textAnchor="middle">
-              64 %
-            </text>
-            <text x={winMid} y={AXIS_Y - 20} className="ds-window-label" textAnchor="middle">
-              контактов
-            </text>
-          </>
-        )}
+        <div className="wait" aria-hidden="true">
+          <span className="wait-from" style={{ right: `${100 - at(LEAD_AT)}%` }}>
+            заявка&nbsp;20:30
+          </span>
+          <span className="wait-span" style={{ ...pos(LEAD_AT), width: `${at(replyAt) - at(LEAD_AT)}%` }}>
+            <b>
+              <i>ждёт </i>8&nbsp;ч&nbsp;40&nbsp;мин
+            </b>
+          </span>
+          <span className="wait-to" style={pos(replyAt)}>
+            ответ&nbsp;≈&nbsp;05:10
+          </span>
+        </div>
 
-        <path d={`M ${x1} ${winTop} V ${spanY} H ${x2} V ${AXIS_Y - replyR - 3}`} className="ds-span" />
-        <text x={(x1 + x2) / 2} y={spanY - 10} textAnchor="middle" className="ds-span-label">
-          ожидание 8 ч 40 мин
-        </text>
+        {/* Stretched on purpose: columns are time and must match the labels at any width. */}
+        <svg className="facade" viewBox={`0 0 ${COLS} ${ROWS}`} preserveAspectRatio="none" aria-hidden="true">
+          <path className="win-dark" d={darkPath} />
+          {litRows.map(
+            (rows, c) =>
+              rows.length > 0 && (
+                <path key={c} className="win-lit" d={windowPath(c, rows)} style={{ '--c': c } as CSSProperties} />
+              ),
+          )}
+        </svg>
 
-        <line x1={PAD} x2={W - PAD} y1={AXIS_Y} y2={AXIS_Y} className="ds-axis" />
-        {ticks.map((t) => (
-          <g key={t}>
-            <line x1={x(t)} x2={x(t)} y1={AXIS_Y} y2={AXIS_Y + 6} className="ds-axis" />
-            <text x={x(t)} y={AXIS_Y + 24} textAnchor="middle" className="ds-tick">
-              {tickLabel(t)}
-            </text>
-          </g>
-        ))}
-
-        <circle cx={x1} cy={AXIS_Y} r={6} className="ds-lead" />
-        <circle cx={x2} cy={AXIS_Y} r={replyR} className="ds-reply" />
-        <text x={x1} y={AXIS_Y + 50} textAnchor="middle" className="ds-lead-label">
-          заявка 20:30
-        </text>
-        <text x={x2} y={AXIS_Y + 50} textAnchor="middle" className="ds-reply-label">
-          ответ ≈ 05:10
-        </text>
-      </svg>
+        <div className="hours" aria-hidden="true">
+          {TICKS.map((t) => (
+            <span key={t.h} className={`tick ${t.cls}`} style={pos(t.h)}>
+              {tickLabel(t.h)}
+            </span>
+          ))}
+          <span className="tick tick-evening" style={pos(winStart)}>
+            {EVENING.from}
+          </span>
+          <span className="tick tick-evening" style={pos(winEnd)}>
+            {EVENING.to}
+          </span>
+          <span className="tick-share" style={pos((winStart + winEnd) / 2)}>
+            {pct(EVENING.share)}
+          </span>
+        </div>
+      </div>
       <figcaption>
-        Половина клиентов ждёт первого ответа дольше 8&nbsp;ч&nbsp;40&nbsp;мин. Для&nbsp;заявки в&nbsp;20:30 это
-        уже глубокая ночь.
+        Горящее окно&nbsp;— один из&nbsp;100&nbsp;клиентов: {evening} приходят за&nbsp;четыре вечерних часа. Остальные
+        расставлены равномерно, их&nbsp;точного времени в&nbsp;данных нет.
       </figcaption>
     </figure>
   )

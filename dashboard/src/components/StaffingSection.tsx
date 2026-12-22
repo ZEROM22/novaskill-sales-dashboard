@@ -1,7 +1,9 @@
+import type { CSSProperties } from 'react'
 import { EVENING, LAUNCH, OUTSOURCE, STAFFING, type MonthId } from '../data'
 import { hours, num, numTrim, pct, plural } from '../format'
 import { LAUNCH_NEEDS, loadFor, monthById, staffPlan, type LoadStatus } from '../model'
 import { Segmented } from './Segmented'
+import { WeekRoster } from './WeekRoster'
 
 export type DayType = 'normal' | 'launch' | 'peak'
 export type Schedule = '6' | '5'
@@ -18,8 +20,8 @@ interface Props {
 
 export const MIN_MANAGERS = 2
 export const MAX_MANAGERS = 30
-// Width of the native range thumb (Chromium, Firefox); keeps the ticks under the thumb centre.
-const THUMB_PX = 16
+// Matches the thumb size in styles.css; keeps the ticks under the thumb centre.
+const THUMB_PX = 24
 // The utilisation bar shows up to 160 % so a deficit stays visible past the 100 % mark.
 const UTIL_MAX = 1.6
 
@@ -125,6 +127,7 @@ export function StaffingSection(p: Props) {
                   max={MAX_MANAGERS}
                   step={1}
                   value={p.managers}
+                  style={{ '--fill': markerPos(p.managers) } as CSSProperties}
                   onChange={(e) => p.onManagersChange(Number(e.target.value))}
                   aria-valuetext={`${p.managers} менеджеров, ${status.label.toLowerCase()}`}
                 />
@@ -231,6 +234,7 @@ export function StaffingSection(p: Props) {
             </span>
           </li>
         </ol>
+        <WeekRoster shiftsPerWeek={Number(p.schedule)} />
         <p className="note">
           Пики запусков штатом не&nbsp;закрываются: в&nbsp;средний день запуска нужно ≈&nbsp;{num(LAUNCH_NEEDS.avg)} человек в&nbsp;смене, в&nbsp;пик ≈&nbsp;{num(LAUNCH_NEEDS.peak)}.
           Эти 2&nbsp;дня разумнее отдавать подрядчику или временным операторам.

@@ -1,4 +1,4 @@
-import { EVENING, LAUNCH, MONTHS, OUTSOURCE, STAFFING, type MonthFlow, type MonthId } from './data'
+import { EVENING, FUNNELS, LAUNCH, MONTHS, OUTSOURCE, SPEED, STAFFING, type MonthFlow, type MonthId } from './data'
 
 // Rounds to 2 decimals so that ceil() is not fooled by float noise (48/7*7/6 = 8.000000001).
 const r2 = (x: number) => Math.round(x * 100) / 100
@@ -88,6 +88,43 @@ export function staffPlan(shiftsPerWeek: number, warmPerDay = STAFFING.baseWarmP
     headcountWithReserve,
     spareShiftsPerWeek: headcountWithReserve * shiftsPerWeek - eveningConcurrent * STAFFING.workDaysPerWeek,
   }
+}
+
+/** 100 clients split by how soon a person replies; the groups do not overlap. */
+export const REPLY_SPLIT = {
+  in15Min: Math.round(SPEED.answeredIn15Min * 100),
+  in3Hours: Math.round((SPEED.answeredIn3WorkHours - SPEED.answeredIn15Min) * 100),
+  later: Math.round((1 - SPEED.answeredIn3WorkHours) * 100),
+}
+
+/** How many times more often a hot request ends in full payment than a warm contact. */
+export const HOT_TO_WARM_PAID = FUNNELS.hot.stages.at(-1)!.per100 / FUNNELS.warm.stages.at(-1)!.per100
+
+export type RosterCell = 'shift' | 'spare' | 'off'
+
+/**
+ * Example week that proves the headcount: rows are days, columns are managers. Days off run
+ * through the team in turn (consecutive pairs on 5/2), so every day keeps the evening team.
+ */
+export function weekRoster(shiftsPerWeek: number): RosterCell[][] {
+  const plan = staffPlan(shiftsPerWeek)
+  const days = STAFFING.workDaysPerWeek
+  const daysOff = days - shiftsPerWeek
+  const roster = Array.from({ length: days }, () => Array<RosterCell>(plan.headcountWithReserve).fill('shift'))
+  for (let slot = 0; slot < plan.headcountWithReserve * daysOff; slot++) {
+    roster[slot % days][Math.floor(slot / daysOff)] = 'off'
+  }
+  const spares = Array<number>(plan.headcountWithReserve).fill(0)
+  for (const day of roster) {
+    let extra = day.filter((c) => c === 'shift').length - plan.eveningConcurrent
+    while (extra-- > 0) {
+      const free = day.map((c, i) => ({ c, i })).filter((x) => x.c === 'shift')
+      const pick = free.reduce((a, b) => (spares[b.i] < spares[a.i] ? b : a)).i
+      day[pick] = 'spare'
+      spares[pick]++
+    }
+  }
+  return roster
 }
 
 export const OUTSOURCE_CAPACITY_HOURS = OUTSOURCE.avgOnShift * OUTSOURCE.activityHoursPerDay
