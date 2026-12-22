@@ -40,16 +40,21 @@ description: Project skill for Task 2 of this repo, a Telegram bot that saves an
   cannot start with it (the regex requires a letter or digit); the free-text Telegram name is
   written with a leading `'` so Sheets keeps it as text.
 - The e-mail regex has look-behind/look-ahead guards; without them it returns a shorter
-  substring of an invalid token (`ivan@mail.ru1` -> `ivan@mail.ru`).
-- Cap addresses per message (10) and the reply length (< 4096), or a 300-address message
+  substring of an invalid token (`ivan@mail.ru1` -> `ivan@mail.ru`). The same happens when a
+  character of a real address is missing from the class: `o'brien@x.com` became `brien@x.com`,
+  a zero-width space turned `em|ail@x.com` into `ail@x.com`. Rule: save an address whole or not
+  at all, and add a test for every new character.
+- Cap addresses per message (50) and the reply length (< 4096), or a 300-address message
   writes 300 rows and the reply silently fails.
-- Handle `edited_message` as well as `message`.
+- Handle `edited_message` as well as `message`, and list both in `allowed_updates`: Telegram
+  silently drops types that are not listed, so a handler test alone does not prove delivery.
+  The list is stored with the webhook, so re-register the webhook after changing it.
 
 ## Behaviour
 
 - `/start`, `/help`: short instruction in Russian.
 - A message containing one or more e-mails: each valid address is appended as a row
-  `[received at, e-mail, Telegram user id, username, full name]` (up to 10 per message),
+  `[received at, e-mail, Telegram user id, username, full name]` (up to 50 per message),
   then the bot confirms which addresses were saved.
 - Anything else: the bot explains that it expects an e-mail.
 
@@ -62,3 +67,6 @@ description: Project skill for Task 2 of this repo, a Telegram bot that saves an
    duplicates from Telegram retries.
 4. Set your Telegram first name to `=1+1`, send an address: the "Имя" cell shows `=1+1`,
    not `2`. Restore the name afterwards.
+5. Send `test1@example.com`, then edit that message to `test2@example.com`: the second address
+   appears as a new row.
+6. Send `o'brien@example.com`: the row holds the full address, not `brien@example.com`.

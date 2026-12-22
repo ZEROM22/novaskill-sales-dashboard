@@ -21,12 +21,22 @@ Telegram ──webhook POST──▶ Apps Script Web App (doPost) ──▶ shee
   never adds a second row or a second reply.
 - Fallback: menu item `Резервный режим: опрос раз в минуту` deletes the webhook and polls
   `getUpdates` from a 1-minute time trigger. Replies then take up to a minute.
-- E-mails are extracted from any text or caption, lower-cased and stored once. An address
-  must stand on its own: `ivan@mail.ru1` or a 100-character local part is rejected instead of
-  being cut down to a different, shorter address.
-- At most 10 addresses are saved per message; the reply says how many were skipped and is
+- E-mails are extracted from any text or caption, lower-cased and stored once.
+  - Accepted: letters of any script (`почта@пример.рф`, `अजय@डाटा.भारत`), digits, `. _ % + -`, and
+    `'` or `&` between letters (`o'brien@example.com`). Invisible characters from copied text
+    are removed first.
+  - Rejected: two dots in a row, a dot at the edge of the local part, an IP address instead of a
+    domain, more than 64 characters before `@` or 254 in total.
+  - Not supported on purpose: quoted local parts (`"a b"@example.com`) and the other symbols the
+    RFC allows (`! # $ * / = ? ^ { | } ~` and the backtick). Mail services rarely accept them,
+    and in ordinary text they are usually separators.
+  - A malformed address such as `ivan@mail.ru1` or `just"right@mail.ru` is rejected instead of
+    being cut down to a different, shorter one. Brackets, `=`, `/`, `:`, `;` and commas are
+    separators, so in random text the part after them can still be a valid address.
+- At most 50 addresses are saved per message; the reply says how many were skipped and is
   kept under Telegram's 4096-character limit.
-- Edited messages are processed too, so fixing a typo in a sent address works.
+- Edited messages are processed too: a corrected address is added as a new row, the row with the
+  typo stays.
 - The Telegram name is free text, so it is written with a leading apostrophe: Sheets stores
   it as text (the apostrophe is hidden) and `=IMAGE(...)` as a name never runs as a formula.
 - The bot token is kept in Script Properties only; nothing secret is in this repo.
@@ -51,7 +61,9 @@ Telegram ──webhook POST──▶ Apps Script Web App (doPost) ──▶ shee
    `Перезапустить вебхук` re-registers it and drops stuck updates without asking for the token.
 
 After editing `Code.gs`, publish it with Deploy → Manage deployments → Edit → Version: New
-version. The URL stays the same, so the webhook does not need to be set again.
+version. The URL stays the same, so the webhook normally does not need to be set again. The
+exception is a change of `ALLOWED_UPDATES`: Telegram stores that list with the webhook, so click
+`Перезапустить вебхук` in the menu after deploying.
 
 ## Tests
 
@@ -61,5 +73,7 @@ The bot logic runs locally against in-memory fakes of the Apps Script services:
 node --test telegram-bot/test/code.test.mjs
 ```
 
-Covered: e-mail extraction, appending rows, retry de-duplication, already-stored addresses,
-`/start` and non-e-mail messages, secret check, sheet setup, 200 answer on errors, polling.
+Covered: e-mail extraction (malformed, international and copied addresses), appending rows, the
+per-message cap, retry de-duplication, already-stored addresses, edited messages and their
+subscription, formula-like names, `/start` and non-e-mail messages, secret check, sheet setup,
+200 answer on errors, polling.
